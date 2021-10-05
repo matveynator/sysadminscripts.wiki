@@ -1,5 +1,10 @@
 ```
+acme.sh --set-default-ca  --server  zerossl
+```
+
+```
 curl https://get.acme.sh | sh
+/root/.acme.sh/acme.sh --set-default-ca  --server  zerossl
 /root/.acme.sh/acme.sh --register-account -m security@domain.com
 /root/.acme.sh/acme.sh -w /var/www/html --issue -d domain.com -d www.domain.com
 ```
