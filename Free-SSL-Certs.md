@@ -12,6 +12,13 @@ curl https://get.acme.sh | sh
 ```
 
 
+
+### Wildcard acme.sh SSL cert via Hetzner DNS:
+
+```
+curl 'https://raw.githubusercontent.com/matveynator/sysadminscripts/main/acme.sh-wildcard-hetzner-dns' > /usr/local/bin/acme.sh-wildcard-hetzner-dns; chmod +x /usr/local/bin/acme.sh-wildcard-hetzner-dns; sudo /usr/local/bin/acme.sh-wildcard-hetzner-dns
+```
+
 ```
 export HETZNER_Token="HETZNERTOKEN"; /root/.acme.sh/acme.sh --issue --dns dns_hetzner -d domain.com 
 ```
