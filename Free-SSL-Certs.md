@@ -1,5 +1,6 @@
+### Change Let's encrypt to ZeroSSL with acme.sh:
 ```
-acme.sh --set-default-ca  --server  zerossl
+curl -L 'https://git.io/JaXBn' > /usr/local/bin/certbot-to-acme.sh; chmod +x  /usr/local/bin/certbot-to-acme.sh; certbot-to-acme.sh
 ```
 
 ```
