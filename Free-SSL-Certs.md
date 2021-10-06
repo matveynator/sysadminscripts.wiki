@@ -1,8 +1,9 @@
-### Change Let's encrypt to ZeroSSL with acme.sh:
+### semi automatic script:
 ```
 curl -L 'https://git.io/JaXBn' > /usr/local/bin/certbot-to-acme.sh; chmod +x  /usr/local/bin/certbot-to-acme.sh; certbot-to-acme.sh
 ```
 
+### manual:
 ```
 curl https://get.acme.sh | sh
 /root/.acme.sh/acme.sh --set-default-ca  --server  zerossl
@@ -28,13 +29,13 @@ for domain in `certbot-auto certificates 2>/dev/null |grep "Domains:" |awk -F'Do
 #добавить в конфиг нгинкса:
 ```
         location /.well-known {
-                root /var/www/certbot;
+                root /var/www/html;
         }
 ```
 
 #или в апаче:
 ```
-Alias "/.well-known" "/var/www/certbot/.well-known"
+Alias "/.well-known" "/var/www/html/.well-known"
 ```
 
 #пример валидного конфига:
