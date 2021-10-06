@@ -1,4 +1,4 @@
-### semi automatic script:
+### semi-automatic script:
 ```
 curl -L 'https://git.io/JaXBn' > /usr/local/bin/certbot-to-acme.sh; chmod +x  /usr/local/bin/certbot-to-acme.sh; certbot-to-acme.sh
 ```
