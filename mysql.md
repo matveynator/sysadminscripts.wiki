@@ -1,5 +1,5 @@
-#percona xtrabackup:
-#innobackupex
+### percona xtrabackup:
+### innobackupex
 ```
 wget https://repo.percona.com/apt/percona-release_latest.$(lsb_release -sc)_all.deb
 dpkg -i percona-release_latest.$(lsb_release -sc)_all.deb
@@ -9,20 +9,21 @@ which innobackupex
 ```
 
 
-#снять дамп:
+### снять дамп mysql:
 ```
 echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
 innobackupex /backup/xtrabackup/; 
 innobackupex --apply-log /backup/xtrabackup/2021-06-25_16-41-30;
 ```
 
-#снять дамп марии
+### снять дамп mariadb
 ```
 echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
 mariabackup --backup --target-dir=/backup/xtrabackup/ --datadir=/var/lib/mariadb-3306/data --logdir=/backup/mariadb-3306/binlogs/
 ```
 
-#вернуть дамп на место:
+## вернуть дамп на место:
+### mariadb:
 ```
 docker stop mariadb-3306;
 rm /var/lib/mariadb-3306/data/* -rf;
@@ -31,6 +32,16 @@ innobackupex --datadir=/var/lib/mariadb-3306/data/ --logdir=/backup/mariadb-3306
 chown systemd-coredump:systemd-coredump /var/lib/mariadb-3306 -R
 chown systemd-coredump:systemd-coredump /backup/mariadb-3306 -R
 docker start mariadb-3306;
+```
+### mysql:
+```
+docker stop mysql-3306;
+rm /var/lib/mysql-3306/data/* -rf;
+rm /backup/mysql-3306/binlogs/* -rf;
+innobackupex --datadir=/var/lib/mysql-3306/data/ --logdir=/backup/mysql-3306/binlogs/ --copy-back /backup/xtrabackup/2021-06-25_16-41-30/
+chown systemd-coredump:systemd-coredump /var/lib/mysql-3306 -R
+chown systemd-coredump:systemd-coredump /backup/mysql-3306 -R
+docker start mysql-3306;
 ```
 
 ```
