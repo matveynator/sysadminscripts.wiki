@@ -1,21 +1,21 @@
 ## Install MySQL / MariaDB in Docker (any versions).
 
-### Install utilites: (docker-create-mariadb, docker-create-mysql)
+### utilites (docker-create-mariadb, docker-create-mysql)
 ```
 curl -L 'https://git.io/J4POb' | sudo bash
 ```
 
-### Install MySQL
+### install MySQL
 ```
 docker-create-mysql
 ```
 
-### Install MariaDB
+### install MariaDB
 ```
 docker-create-mariadb
 ```
 
-## Fast file dumps 
+## fast file dumps 
 ### MySQL - innobackupex
 ```
 wget https://repo.percona.com/apt/percona-release_latest.$(lsb_release -sc)_all.deb; dpkg -i percona-release_latest.$(lsb_release -sc)_all.deb; apt-get update; apt-get -y install percona-xtrabackup-24 qpress; which innobackupex;
