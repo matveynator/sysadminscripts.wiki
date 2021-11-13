@@ -32,3 +32,12 @@ chown systemd-coredump:systemd-coredump /var/lib/mariadb-3306 -R
 chown systemd-coredump:systemd-coredump /backup/mariadb-3306 -R
 docker start mariadb-3306;
 ```
+
+```
+CHANGE MASTER TO MASTER_HOST='1.2.3.4', MASTER_USER='slave', MASTER_PASSWORD='PASSSSS', MASTER_LOG_FILE='mysql-bin.078304', MASTER_LOG_POS=33848958;
+start slave;
+```
+
+```
+SET GLOBAL SQL_SLAVE_SKIP_COUNTER = 1; START SLAVE;
+```
