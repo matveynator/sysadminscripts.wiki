@@ -1,3 +1,20 @@
+## установить mysql / mariadb в докере любой версии
+
+### утилиты (docker-create-mariadb, docker-create-mysql)
+```
+curl -L 'https://git.io/J4POb' | sudo bash
+```
+
+### установить mysql
+```
+docker-create-mysql
+```
+
+### установить mariadb
+```
+docker-create-mariadb
+```
+
 ## быстрые дампы mysql и mariadb:
 ### mysql - innobackupex
 ```
