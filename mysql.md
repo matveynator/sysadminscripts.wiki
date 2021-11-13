@@ -5,7 +5,7 @@ wget https://repo.percona.com/apt/percona-release_latest.$(lsb_release -sc)_all.
 
 ### mariadb - mariabackup
 ```
-apt-get -y install mariabackup
+apt-get -y install mariadb-backup
 ```
 
 ### снять дамп mysql:
