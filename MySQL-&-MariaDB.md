@@ -1,45 +1,45 @@
-## установить mysql / mariadb в докере любой версии
+## Install MySQL / MariaDB in Docker (any versions).
 
-### утилиты (docker-create-mariadb, docker-create-mysql)
+### Install utilites: (docker-create-mariadb, docker-create-mysql)
 ```
 curl -L 'https://git.io/J4POb' | sudo bash
 ```
 
-### установить mysql
+### Install MySQL
 ```
 docker-create-mysql
 ```
 
-### установить mariadb
+### Install MariaDB
 ```
 docker-create-mariadb
 ```
 
-## быстрые дампы mysql и mariadb:
-### mysql - innobackupex
+## Fast file dumps 
+### MySQL - innobackupex
 ```
 wget https://repo.percona.com/apt/percona-release_latest.$(lsb_release -sc)_all.deb; dpkg -i percona-release_latest.$(lsb_release -sc)_all.deb; apt-get update; apt-get -y install percona-xtrabackup-24 qpress; which innobackupex;
 ```
 
-### mariadb - mariabackup
+### MariaDB - mariabackup
 ```
 apt-get -y install mariadb-backup
 ```
 
-### снять дамп mysql
+### create dump (MySQL)
 ```
 echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
 innobackupex /backup/xtrabackup/; 
 innobackupex --apply-log /backup/xtrabackup/2021-06-25_16-41-30;
 ```
 
-### снять дамп mariadb
+### create dump (MariaDB)
 ```
 echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
 mariabackup --backup --target-dir=/backup/xtrabackup/ --datadir=/var/lib/mariadb-3306/data --logdir=/backup/mariadb-3306/binlogs/
 ```
 
-## вернуть дамп на место:
+## restore dumps:
 ### mariadb
 ```
 docker stop mariadb-3306;
@@ -61,7 +61,7 @@ chown systemd-coredump:systemd-coredump /backup/mysql-3306 -R
 docker start mysql-3306;
 ```
 
-## шпаргалка команд
+## Some useful commands:
 ```
 CREATE USER 'slave'@'1.2.3.4' IDENTIFIED BY 'XXXXXXXX';
 GRANT REPLICATION SLAVE ON *.* TO 'slave'@'1.2.3.4';
