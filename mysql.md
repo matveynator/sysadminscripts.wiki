@@ -8,7 +8,7 @@ wget https://repo.percona.com/apt/percona-release_latest.$(lsb_release -sc)_all.
 apt-get -y install mariadb-backup
 ```
 
-### снять дамп mysql:
+### снять дамп mysql
 ```
 echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
 innobackupex /backup/xtrabackup/; 
