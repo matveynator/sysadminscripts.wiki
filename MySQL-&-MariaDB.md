@@ -1,4 +1,4 @@
-## Install MySQL / MariaDB in Docker (any versions).
+## Install in Docker (any versions).
 
 ### utilites (docker-create-mariadb, docker-create-mysql)
 ```
