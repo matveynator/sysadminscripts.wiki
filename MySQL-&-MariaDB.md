@@ -75,6 +75,17 @@ SET GLOBAL SQL_SLAVE_SKIP_COUNTER = 1; START SLAVE;
 ## mysqldump script
 ```
 #!/bin/bash
+
+#local settings:
+pass_file="/root/.my.cnf"
+days_to_keep="15"
+backup_path="/backup/`hostname`/sql"
+
+#ftp:
+ftp_server=''
+ftp_user_name=''
+ftp_user_pass=''
+
 LANG=C
 cmddir=`dirname $0`
 cmdname=`basename $0`
@@ -88,10 +99,6 @@ else
 touch ${newtmpdir}/lock
 fi
 
-ftp_server=''
-ftp_user_name=''
-ftp_user_pass=''
-
 function cleanup () {
   mysql -u ${user} -p$pass -e "start slave;"
   rm -rf "$newtmpdir"
@@ -100,12 +107,11 @@ function cleanup () {
 trap 'cleanup' EXIT
 trap 'cleanup' SIGTERM
 
-user=`cat /root/.my.cnf |grep user | awk '{print$3}' |head -1`
-pass=`cat /root/.my.cnf |grep password | awk '{print$3}' |head -1`
-days_to_keep="15"
+user=`cat ${pass_file} |grep user | awk '{print$3}' |head -1`
+pass=`cat ${pass_file} |grep password | awk '{print$3}' |head -1`
 hostname=`hostname`
 day=`date +%y%m%d-%H-%M`;
-backup_path="/backup/${hostname}/sql"
+
 
 mkdir -p ${backup_path} &> /dev/null
 mysql -u ${user} -p$pass -e "stop slave;" &> /dev/null
@@ -124,5 +130,8 @@ mysql -u ${user} -p$pass -e "start slave;" &> /dev/null
 nice -n19 ionice -c 3  find ${backup_path}/* -type f -ctime +${days_to_keep} | xargs nice -n19 ionice -c 3 rm -f
 
 # then transfer all to ftp:
-#trickle -u 20000 -d 20000 nice -n19 ionice -c 3 lftp -c "set ftp:list-options -a; set ssl:verify-certificate no; open ftp://$ftpuser:$ftppass@$ftphost; lcd ${backup_path}; mkdir -p ${backup_path}; cd ${backup_path}; mirror --reverse --delete  --verbose" &> /dev/null
+if [ "${ftp_server}" != "" ] 
+ then
+  trickle -u 20000 -d 20000 nice -n19 ionice -c 3 lftp -c "set ftp:list-options -a; set ssl:verify-certificate no; open ftp://$ftpuser:$ftppass@$ftphost; lcd ${backup_path}; mkdir -p ${backup_path}; cd ${backup_path}; mirror --reverse --delete  --verbose" &> /dev/null
+fi
 ```
