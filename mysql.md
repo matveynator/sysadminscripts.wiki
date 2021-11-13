@@ -1,13 +1,12 @@
-### percona xtrabackup:
-### innobackupex
+### mysql - innobackupex
 ```
-wget https://repo.percona.com/apt/percona-release_latest.$(lsb_release -sc)_all.deb
-dpkg -i percona-release_latest.$(lsb_release -sc)_all.deb
-apt-get update
-apt-get -y install percona-xtrabackup-24 qpress
-which innobackupex
+wget https://repo.percona.com/apt/percona-release_latest.$(lsb_release -sc)_all.deb; dpkg -i percona-release_latest.$(lsb_release -sc)_all.deb; apt-get update; apt-get -y install percona-xtrabackup-24 qpress; which innobackupex;
 ```
 
+### mariadb - mariabackup
+```
+apt-get -y install mariabackup
+```
 
 ### снять дамп mysql:
 ```
@@ -23,7 +22,7 @@ mariabackup --backup --target-dir=/backup/xtrabackup/ --datadir=/var/lib/mariadb
 ```
 
 ## вернуть дамп на место:
-### mariadb:
+### mariadb
 ```
 docker stop mariadb-3306;
 rm /var/lib/mariadb-3306/data/* -rf;
@@ -33,7 +32,7 @@ chown systemd-coredump:systemd-coredump /var/lib/mariadb-3306 -R
 chown systemd-coredump:systemd-coredump /backup/mariadb-3306 -R
 docker start mariadb-3306;
 ```
-### mysql:
+### mysql
 ```
 docker stop mysql-3306;
 rm /var/lib/mysql-3306/data/* -rf;
@@ -44,11 +43,9 @@ chown systemd-coredump:systemd-coredump /backup/mysql-3306 -R
 docker start mysql-3306;
 ```
 
+### шпаргалка команд
 ```
 CHANGE MASTER TO MASTER_HOST='1.2.3.4', MASTER_USER='slave', MASTER_PASSWORD='PASSSSS', MASTER_LOG_FILE='mysql-bin.078304', MASTER_LOG_POS=33848958;
-start slave;
-```
 
-```
 SET GLOBAL SQL_SLAVE_SKIP_COUNTER = 1; START SLAVE;
 ```
