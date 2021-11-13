@@ -93,7 +93,7 @@ ftp_user_name=''
 ftp_user_pass=''
 
 function cleanup () {
-  mysql -u ${user} -p$pass -e "start slave;" &> /dev/null
+  mysql -u ${user} -p$pass -e "start slave;"
   rm -rf "$newtmpdir"
 }
 
