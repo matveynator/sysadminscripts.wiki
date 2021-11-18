@@ -1,3 +1,3 @@
+# Oldschool unix sysadmin wiki. 
 
-
-# Oldschool unix sysadmin notes. 
+![](https://w7.pngwing.com/pngs/68/730/png-transparent-arrow-computer-icons-right-arrow-angle-black-internet.png)
