@@ -100,7 +100,7 @@ touch ${newtmpdir}/lock
 fi
 
 function cleanup () {
-  mysql -u ${user} -p$pass -e "start slave;"
+  mysql -u ${user} -p$pass -e "start slave;" &> /dev/null
   rm -rf "$newtmpdir"
 }
 
