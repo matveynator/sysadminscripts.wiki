@@ -148,14 +148,14 @@ passwd root
 
 ### Починка мегарейди диска
 ```
-megacli -PDlist -aALL |less
-megacli -PDMakeGood -PhysDrv[252:0] -a0
+megacli -LDInfo -Lall -Aall
+megacli -PDList -Aall
+megacli -PDMakeGood -PhysDrv[252:7] -a0
 megacli -CfgForeign -Clear -a0
 megacli -PdGetMissing -a0
-megacli -PDlist -aALL |head
-megacli -PdReplaceMissing -PhysDrv[252:0] -array0 -row0 -a0
-megacli -PDRbld -Start -PhysDrv[252:0] -a0
-megacli -PDRbld -ShowProg -PhysDrv[252:0] -a0
+megacli -PdReplaceMissing -PhysDrv[252:7] -array2 -row0 -a0
+megacli -PDRbld -Start -PhysDrv[252:7] -a0
+megacli -PDRbld -ShowProg -PhysDrv[252:7] -a0
 ```
 
 
