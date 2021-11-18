@@ -1,1 +1,3 @@
-Welcome to the sysadminscripts wiki!
+Записки старого сисадмина
+
+->
