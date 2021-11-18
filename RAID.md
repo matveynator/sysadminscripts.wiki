@@ -1,4 +1,4 @@
-## вот так проверяется диск на ошибки:
+### вот так проверяется диск на ошибки:
 
 ```
 megacli -AdpPR -EnblMan -a0
@@ -10,13 +10,13 @@ megacli -AdpEventLog -GetSinceReboot -warning -fatal -a0
 
 
 
-#adaptec стираем конфиг для чистой системы
+### adaptec стираем конфиг для чистой системы
 ```
 arcconf DELETE 1 LOGICALDRIVE ALL
 
 ```
 
-#новый рейд адаптек
+### новый рейд адаптек
 ```
 arcconf TASK START 1 DEVICE ALL INITIALIZE
 arcconf CREATE 1 LOGICALDRIVE MAX 1 0 0 0 1 noprompt
@@ -25,7 +25,7 @@ arcconf GETCONFIG 1 PD
 arcconf getconfig 1 ld
 ```
 
-#если допустим надо инициализировать диски 0-2 и 0-3 адресации после замены дисков из состояния RAW и создать диск рейд 1
+### если допустим надо инициализировать диски 0-2 и 0-3 адресации после замены дисков из состояния RAW и создать диск рейд 1
 ```
 arcconf TASK START 1 DEVICE 0 2 INITIALIZE
 arcconf TASK START 1 DEVICE 0 3 INITIALIZE
@@ -33,20 +33,19 @@ arcconf CREATE 1 LOGICALDRIVE MAX 1 0 2 0 3  noprompt
 ```
 
 
-#Сейчас мы пашке засетапили 6 raid ADAPTEC
-
-#для одновременной инициализации всех дисков, подключенных к контроллеру:
+### Сейчас мы пашке засетапили 6 raid ADAPTEC
+### для одновременной инициализации всех дисков, подключенных к контроллеру:
 ```
 arcconf TASK START 1 DEVICE ALL INITIALIZE
 ```
 
-#создание RAID-6 (например, на SX292) (максимальный размер, диски на Channel 0, Slot 0 - 14, без подтверждения):
+### создание RAID-6 (например, на SX292) (максимальный размер, диски на Channel 0, Slot 0 - 14, без подтверждения):
 ```
 arcconf CREATE 1 LOGICALDRIVE MAX 6 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0 12 0 13 0 14 0 15 0 16 0 17 0 18 noprompt
 ```
 
 
-#устанавливаем оптимальные скоростные параметры для рейд контроллера
+### устанавливаем оптимальные скоростные параметры для рейд контроллера
 ```
 megacli -LDSetProp EnDskCache -LAll -aAll
 megacli -LDSetProp WB -LALL -aALL
@@ -56,7 +55,7 @@ megacli -LDSetProp Direct -LALL -aALL
 megacli -LDInfo -LALL -aALL
 ```
 
-#check raid cache method config
+### check raid cache method config
 ```
 apt-get update; apt-get -y install curl; curl http://zabiyaka.net/f/573e3ff54fc4349425a21aa231f89004.sh > /usr/local/bin/check_megaraid_config; chmod +x /usr/local/bin/check_megaraid_config; /usr/local/bin/check_megaraid_config;
 ```
@@ -69,8 +68,7 @@ check_hwraid
 ```
   
 
-http://equivocation.org/node/107
-
+### LSI MegaRaid: 
 ```
 #чистим конфиг:
 megacli -CfgLdDel -Lall -aAll
@@ -100,12 +98,12 @@ megacli -PDList -Aall
 megacli -PDList -aAll | egrep "Enclosure Device ID:|Slot Number:|Inquiry Data:|Error Count:|state"
 ```
 
-остановка проверки
+### остановка проверки
 ```
 echo idle > /sys/block/md3/md/sync_action
 ```
 
-Восстановление загрузчика
+### Восстановление загрузчика
 ```
 mkdir -p /mnt /mnt/boot /mnt/proc /mnt/dev /mnt/sys
 mount /dev/md2 /mnt/
@@ -120,7 +118,7 @@ grub-install /dev/sdb
 ```
 
 
-#cfdisk /dev/sdd (boot /dev/sdd1 500m ext3; /dev/sdd2 50G xfs;)
+### cfdisk /dev/sdd (boot /dev/sdd1 500m ext3; /dev/sdd2 50G xfs;)
 ```
 mount /dev/sdb2 /mnt/
 mkdir -p /mnt /mnt/boot /mnt/proc /mnt/dev /mnt/sys
@@ -148,8 +146,7 @@ passwd root
 ```
 
 
-Починка мегарейди диска
-
+### Починка мегарейди диска
 ```
 megacli -PDlist -aALL |less
 megacli -PDMakeGood -PhysDrv[252:0] -a0
@@ -162,21 +159,21 @@ megacli -PDRbld -ShowProg -PhysDrv[252:0] -a0
 ```
 
 
-#Создание раздела 3Тб на диске:
+### Создание раздела 3Тб на диске:
 ```
 # parted  -a cylinder /dev/sdx
 (parted) mklabel gpt
 (parted) mkpart primary 0 3T
 (parted) quit
 
-#Parted
+### Parted
 parted  -a cylinder /dev/sdb
 parted  -a cylinder /dev/sdc 
 mdadm --create /dev/md3 --chunk=64 --level=raid1 --raid-devices=2 /dev/sdb1 /dev/sdc1
 ```
 
-#1-копирование таблицы разделов с /dev/sdb на /dev/sdc
-#2-рандомизация айди на диске
+### 1-копирование таблицы разделов с /dev/sdb на /dev/sdc
+### 2-рандомизация айди на диске
 ```
 sgdisk -R=/dev/sdc /dev/sdb
 sgdisk -G /dev/sdc 
@@ -185,8 +182,7 @@ sgdisk -G /dev/sdc
 
 
 
-#плагин тестирования megaraid sas
-
+### плагин тестирования megaraid sas
 ```
 wget -c 'http://zabiyaka.net/f/741788e6be4fcd232ed9aeb7b0bf85a6.deb'
 dpkg -i 741788e6be4fcd232ed9aeb7b0bf85a6.deb
@@ -201,14 +197,14 @@ echo "megaraid sas check installed ok"
 mdadm --create /dev/md3 --chunk=64 --level=raid1 --raid-devices=2 /dev/nvme0n1p1 /dev/nvme1n1p1
 ```
 
-#ВАЖНО! создание конфиг файла (чтобы не переименовалось в /dev/md127 !!!)
+### ВАЖНО! создание конфиг файла (чтобы не переименовалось в /dev/md127 !!!)
 ```
 echo "DEVICE partitions" > /etc/mdadm/mdadm.conf
 mdadm --detail --scan --verbose | awk '/ARRAY/ {print}' >> /etc/mdadm/mdadm.conf
 update-initramfs -u
 ```
 
-#Добавляем раздел в RAID1 массив:
+### Добавляем раздел в RAID1 массив:
 ```
 mdadm --manage /dev/md0 --add /dev/sdb1
 ```
@@ -230,7 +226,7 @@ The operation has completed successfully.
 mdadm: added /dev/sda1
 ```
 
-#raid 1
+### raid 1
 ```
 mdadm --create /dev/md3 --chunk=64 --level=raid1 --raid-devices=2 /dev/sdc1 /dev/sdd1
 
@@ -265,14 +261,14 @@ mdadm --readwrite /dev/md3
 ```
 
 
-#удаляем диск из массива
+### удаляем диск из массива
 ```
 mdadm --manage /dev/md2 --fail /dev/sda3
 mdadm --manage /dev/md2 --remove /dev/sda3
 ```
 
 
-#сделать /dev/sda2 загрузочным диском с /boot разделом:
+### сделать /dev/sda2 загрузочным диском с /boot разделом:
 ```
 parted /dev/sda set 2 bios_grub on
 ```
