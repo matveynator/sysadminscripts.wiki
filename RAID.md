@@ -60,14 +60,6 @@ megacli -LDInfo -LALL -aALL
 apt-get update; apt-get -y install curl; curl http://zabiyaka.net/f/573e3ff54fc4349425a21aa231f89004.sh > /usr/local/bin/check_megaraid_config; chmod +x /usr/local/bin/check_megaraid_config; /usr/local/bin/check_megaraid_config;
 ```
 
-
-```
-megacli -LDInfo -L0 -aall |egrep -q "Current Cache Policy: WriteBack, ReadAhead, Direct, Write Cache OK if Bad BBU"; if [ "$?" == "0" ]; then echo "OK"; else echo "NOT OK"; fi;
-megacli -LDInfo -L1 -aall |egrep -q "Current Cache Policy: WriteBack, ReadAhead, Direct, Write Cache OK if Bad BBU"; if [ "$?" == "0" ]; then echo "OK"; else echo "NOT OK"; fi;
-check_hwraid 
-```
-  
-
 ### LSI MegaRaid: 
 ```
 #чистим конфиг:
@@ -159,18 +151,7 @@ megacli -PDRbld -ShowProg -PhysDrv[252:7] -a0
 ```
 
 
-### Создание раздела 3Тб на диске:
-```
-# parted  -a cylinder /dev/sdx
-(parted) mklabel gpt
-(parted) mkpart primary 0 3T
-(parted) quit
 
-### Parted
-parted  -a cylinder /dev/sdb
-parted  -a cylinder /dev/sdc 
-mdadm --create /dev/md3 --chunk=64 --level=raid1 --raid-devices=2 /dev/sdb1 /dev/sdc1
-```
 
 ### 1-копирование таблицы разделов с /dev/sdb на /dev/sdc
 ### 2-рандомизация айди на диске
@@ -182,19 +163,10 @@ sgdisk -G /dev/sdc
 
 
 
-### плагин тестирования megaraid sas
+### Soft RAID1
 ```
-wget -c 'http://zabiyaka.net/f/741788e6be4fcd232ed9aeb7b0bf85a6.deb'
-dpkg -i 741788e6be4fcd232ed9aeb7b0bf85a6.deb
-rm -f 741788e6be4fcd232ed9aeb7b0bf85a6.deb
-curl http://zabiyaka.net/f/ef3e66c3569feaefef91bc9726bd577e.sh > /usr/local/bin/check_megaraid_sas
-chmod +x /usr/local/bin/check_megaraid_sas
-/usr/local/bin/check_megaraid_sas
-echo "megaraid sas check installed ok"
-```
-
-```
-mdadm --create /dev/md3 --chunk=64 --level=raid1 --raid-devices=2 /dev/nvme0n1p1 /dev/nvme1n1p1
+mdadm --create /dev/md2 --chunk=64 --level=raid1 --raid-devices=2 /dev/nvme0n1p1 /dev/nvme1n1p1
+mdadm --create /dev/md2 --chunk=64 --level=raid1 --raid-devices=2 /dev/sdc1 /dev/sdd1
 ```
 
 ### ВАЖНО! создание конфиг файла (чтобы не переименовалось в /dev/md127 !!!)
@@ -228,7 +200,7 @@ mdadm: added /dev/sda1
 
 ### raid 1
 ```
-mdadm --create /dev/md3 --chunk=64 --level=raid1 --raid-devices=2 /dev/sdc1 /dev/sdd1
+mdadm --create /dev/md2 --chunk=64 --level=raid1 --raid-devices=2 /dev/sdc1 /dev/sdd1
 
 воссоздание массива md3 без потери данных:
 ns361256:~# cat /proc/mdstat 
