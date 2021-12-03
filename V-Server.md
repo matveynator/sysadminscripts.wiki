@@ -1,3 +1,5 @@
+## debian >= 10 no support unfortunately :(
+
 ## debian 9 "stretch"
 ```
 echo "deb http://repo.psand.net/ stretch main" > /etc/apt/sources.list.d/vserver.list
