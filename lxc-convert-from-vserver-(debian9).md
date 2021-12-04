@@ -1,3 +1,8 @@
+```
+curl -L "https://raw.githubusercontent.com/matveynator/sysadminscripts/main/lxc-convert-from-vserver" > /usr/local/bin/lxc-convert-from-vserver; chmod +x /usr/local/bin/lxc-convert-from-vserver;
+```
+
+
 ### /etc/network/interfaces
 ```
 source /etc/network/interfaces.d/*
