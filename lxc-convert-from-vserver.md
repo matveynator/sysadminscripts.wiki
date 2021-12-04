@@ -1,4 +1,4 @@
-## lxc convert from vserver script:
+## lxc convert from vserver script Debian9 (lxc2.0):
 ```
 curl -L "https://git.io/JMHwJ" > /usr/local/bin/lxc-convert-from-vserver; chmod +x /usr/local/bin/lxc-convert-from-vserver; /usr/local/bin/lxc-convert-from-vserver 
 ```
