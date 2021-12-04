@@ -1,6 +1,6 @@
 ## lxc convert from vserver script:
 ```
-curl -L "https://git.io/JMHwJ" | bash
+curl -L "https://git.io/JMHwJ" > /usr/local/bin/lxc-convert-from-vserver; chmod +x /usr/local/bin/lxc-convert-from-vserver; /usr/local/bin/lxc-convert-from-vserver 
 ```
 
 ## SELECTEL /etc/network/interfaces
