@@ -1,16 +1,28 @@
-## Install in Docker (any versions).
+## Some useful commands:
+```
+CREATE USER 'user'@'1.2.3.4' IDENTIFIED BY 'XXXXXXXX';
+GRANT ALL PRIVILEGES ON *.* TO 'user'@'1.2.3.4';
 
-### utilites (docker-create-mariadb, docker-create-mysql)
+CREATE USER 'slave'@'1.2.3.4' IDENTIFIED BY 'XXXXXXXX';
+GRANT REPLICATION SLAVE ON *.* TO 'slave'@'1.2.3.4';
+
+CHANGE MASTER TO MASTER_HOST='1.2.3.4', MASTER_USER='slave', MASTER_PASSWORD='XXXXXXXX', MASTER_LOG_FILE='mysql-bin.078304', MASTER_LOG_POS=33848958;
+
+SET GLOBAL SQL_SLAVE_SKIP_COUNTER = 1; START SLAVE;
+
+```
+
+## utilites (docker-create-mariadb, docker-create-mysql)
 ```
 curl -L 'https://git.io/J4POb' | sudo bash
 ```
 
-### install MySQL
+## install MySQL
 ```
 docker-create-mysql
 ```
 
-### install MariaDB
+## install MariaDB
 ```
 docker-create-mariadb
 ```
@@ -59,17 +71,6 @@ innobackupex --datadir=/var/lib/mysql-3306/data/ --logdir=/backup/mysql-3306/bin
 chown systemd-coredump:systemd-coredump /var/lib/mysql-3306 -R
 chown systemd-coredump:systemd-coredump /backup/mysql-3306 -R
 docker start mysql-3306;
-```
-
-## Some useful commands:
-```
-CREATE USER 'slave'@'1.2.3.4' IDENTIFIED BY 'XXXXXXXX';
-GRANT REPLICATION SLAVE ON *.* TO 'slave'@'1.2.3.4';
-
-CHANGE MASTER TO MASTER_HOST='1.2.3.4', MASTER_USER='slave', MASTER_PASSWORD='XXXXXXXX', MASTER_LOG_FILE='mysql-bin.078304', MASTER_LOG_POS=33848958;
-
-SET GLOBAL SQL_SLAVE_SKIP_COUNTER = 1; START SLAVE;
-
 ```
 
 ## mysqldump script
