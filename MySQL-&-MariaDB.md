@@ -1,5 +1,9 @@
 ## Some useful commands:
 ```
+CREATE USER 'user'@'10.27.53.%/255.255.255.0' IDENTIFIED BY 'XXXXXXXX';
+SET PASSWORD FOR 'user'@'10.27.53.%/255.255.255.0' = PASSWORD('XXXXXXXX');
+GRANT ALL on *.* to 'user'@'10.27.53.%/255.255.255.0';
+
 CREATE USER 'user'@'1.2.3.4' IDENTIFIED BY 'XXXXXXXX';
 GRANT ALL PRIVILEGES ON *.* TO 'user'@'1.2.3.4';
 
