@@ -140,6 +140,7 @@ passwd root
 
 ### Починка мегарейди диска
 ```
+megacli -PDList -aAll | egrep "Enclosure Device ID:|Slot Number:|Firmware state:|Inquiry Data:|Error Count:"
 megacli -LDInfo -Lall -Aall
 megacli -PDList -Aall
 megacli -PDMakeGood -PhysDrv[252:7] -a0
