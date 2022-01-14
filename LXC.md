@@ -3,6 +3,18 @@
 curl -L "https://git.io/JMHwJ" > /usr/local/bin/lxc-convert-from-vserver; chmod +x /usr/local/bin/lxc-convert-from-vserver; /usr/local/bin/lxc-convert-from-vserver 
 ```
 
+##
+```
+auto br0
+iface br0 inet loopback
+bridge_ports none
+bridge_fd 0
+bridge_hello 2
+bridge_maxage 12
+bridge_stp off
+```
+
+
 ## SELECTEL /etc/network/interfaces
 ```
 source /etc/network/interfaces.d/*
