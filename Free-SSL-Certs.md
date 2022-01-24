@@ -51,7 +51,7 @@ Alias "/.well-known" "/var/www/html/.well-known"
 ```
 server {
         listen *:80;
-        server_name static.domain.com;
+        server_name domain.com;
         
         location /.well-known {
                 root /var/www/html;
@@ -65,8 +65,8 @@ server {
 server {
         server_name domain.com;
         listen *:443 ssl;
-        ssl_certificate /etc/letsencrypt/live/domain.com/fullchain.pem;
-        ssl_certificate_key /etc/letsencrypt/live/domain.com/privkey.pem;
+        ssl_certificate /root/.acme.sh/domain.com/fullchain.cer;
+        ssl_certificate_key /root/.acme.sh/domain.com/domain.com.key;
 
         location / {
                 root /var/www/domain.com;
