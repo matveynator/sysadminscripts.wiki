@@ -1,0 +1,38 @@
+Для контрибьюторов
+
+1. Форкаем оригинальный проект https://github.com/project/repo кнопкой Fork
+
+2. Клонируем форк себе на компьютер
+
+```
+git clone https://github.com/my_account/repo
+cd repo
+```
+
+3. Создаем новую ветку
+
+```
+git checkout -b myfix
+```
+
+4. Создаем upstream на оригинальный проект
+
+```
+git remote add upstream https://github.com/project/repo
+```
+
+5. Меняем файлы
+
+6. Делаем коммит и отправляем правки
+
+```
+git add .
+git commit -am "My fixes"
+git push -u origin new_branch
+```
+
+7. Переходим в свой проект https://github.com/my_account/repo и жмем кнопку Compare & pull
+
+8. Описываем какую проблему решает Пул Реквест с кратким описанием, зачем сделано изменение
+
+9. Вы прекрасны! ;)
