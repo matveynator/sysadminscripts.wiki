@@ -1,4 +1,4 @@
-Для контрибьюторов
+Как стать "contributer"?
 
 1. Форкаем оригинальный проект https://github.com/project/repo кнопкой Fork
 
