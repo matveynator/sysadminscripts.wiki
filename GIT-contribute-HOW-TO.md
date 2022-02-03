@@ -1,6 +1,6 @@
 ## Как стать "contributer"?
 
-1. Форкаем оригинальный проект https://github.com/project/repo кнопкой Fork
+1. Форкаем оригинальный проект https://github.com/project/repo кнопкой "Fork".
 
 2. Клонируем форк себе на компьютер
 
