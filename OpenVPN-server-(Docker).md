@@ -1,4 +1,4 @@
-_# Please use pritunl: [https://pritunl.com](https://pritunl.com) it is the best OpenVPN solution awailable!:_
+_# Please use pritunl: [https://pritunl.com](https://pritunl.com) - as it is the best OpenVPN solution awailable!:_
 
 
 
