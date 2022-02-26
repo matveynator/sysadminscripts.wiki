@@ -27,7 +27,7 @@ export HETZNER_Token="HETZNERTOKEN"; /root/.acme.sh/acme.sh --issue --dns dns_he
 #acme.sh crontab /etc/acme nginx reload via (--renew-hook)
 ```
 0 1 * * * /root/.acme.sh/acme.sh --renew-all --renew-hook "/etc/init.d/nginx reload" &> /dev/null
-0 2 * * * /usr/sbin/nginx -t &> /dev/null; [ "$?" == "0" ] && /etc/init.d/nginx reload &> /dev/null;
+0 2 * * * /etc/init.d/nginx reload &> /dev/null;
 ```
 
 #show old certificates:
