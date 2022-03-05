@@ -1,4 +1,6 @@
-[https://docs.pritunl.com/docs/repo](https://docs.pritunl.com/docs/repo)
+# Pritunl OpenVPN server:
+
+[https://docs.pritunl.com/docs](https://docs.pritunl.com/docs)
 
 ```
 cat > /etc/apt/sources.list.d/pritunl.list << EOF
@@ -39,9 +41,4 @@ To configure your vpn server go to:
    https://$(hostname) 
 
 EOF
-```
-
-### GO TO configuration (https://docs.pritunl.com/docs/configuration-5):
-```
-https://IP
 ```
