@@ -18,5 +18,5 @@ sudo sudo pritunl setup-key
 sudo pritunl
 ```
 
-### GO TO configuration:
+### GO TO configuration (https://docs.pritunl.com/docs/configuration-5):
 https://IP
