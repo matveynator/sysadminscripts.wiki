@@ -30,9 +30,15 @@ EOF
 systemctl start mongod
 systemctl start pritunl
 
-#/usr/bin/pritunl setup-key
-#/usr/bin/pritunl start -d
-echo "Finished install. Open https://$(hostname) to setup VPN."
+
+cat <<EOF
+
+Installation of Pritunl OpenVPN finished.
+To configure your vpn server go to:
+
+   https://$(hostname) 
+
+EOF
 ```
 
 ### GO TO configuration (https://docs.pritunl.com/docs/configuration-5):
