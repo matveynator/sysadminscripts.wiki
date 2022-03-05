@@ -15,15 +15,16 @@ EOF
 
 apt-key adv --keyserver hkp://keyserver.ubuntu.com --recv 7568D9BB55FF9E5287D586017AE645C0CF8E292A
 curl -L https://www.mongodb.org/static/pgp/server-5.0.asc |  apt-key add -
-apt-get --assume-yes install apt-transport-https
+apt-get -y install apt-transport-https
 apt-get update
-apt-get install -y mongodb-org pritunl
-systemctl enable mongod 
-systemctl enable pritunl
 
 mkdir -p /dev/net
 mknod /dev/net/tun c 10 200
 chmod 666 /dev/net/tun
+
+apt-get -y install mongodb-org pritunl
+systemctl enable mongod 
+systemctl enable pritunl
 
 cat >> /etc/rc.local <<EOF
 mkdir -p /dev/net
@@ -33,7 +34,6 @@ EOF
 
 systemctl start mongod
 systemctl start pritunl
-
 
 cat <<EOF
 
