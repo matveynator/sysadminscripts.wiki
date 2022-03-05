@@ -14,7 +14,7 @@ deb http://repo.mongodb.org/apt/debian buster/mongodb-org/5.0 main
 EOF
 
 apt-key adv --keyserver hkp://keyserver.ubuntu.com --recv 7568D9BB55FF9E5287D586017AE645C0CF8E292A
-wget -qO - https://www.mongodb.org/static/pgp/server-5.0.asc | apt-key add -
+curl -L https://www.mongodb.org/static/pgp/server-5.0.asc |  apt-key add -
 apt-get --assume-yes install apt-transport-https
 apt-get update
 apt-get install -y mongodb-org pritunl
