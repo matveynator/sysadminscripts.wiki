@@ -23,9 +23,10 @@ chmod 666 /dev/net/tun
 /usr/bin/pritunl start -d
 EOF
 
-pritunl setup-key
-pritunl start -d
-echo "GO TO https://IP"
+/usr/bin/mongod --fork --syslog
+/usr/bin/pritunl setup-key
+/usr/bin/pritunl start -d
+echo "Finished install. GO TO https://IP to setup VPN."
 ```
 
 ### GO TO configuration (https://docs.pritunl.com/docs/configuration-5):
