@@ -18,6 +18,5 @@ sudo sudo pritunl setup-key
 sudo pritunl
 ```
 
-### GO TO 
+### GO TO configuration:
 https://IP
-https://domain
