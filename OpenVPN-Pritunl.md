@@ -14,18 +14,24 @@ wget -qO - https://www.mongodb.org/static/pgp/server-5.0.asc | apt-key add -
 apt-get --assume-yes install apt-transport-https
 apt-get update
 apt-get install -y mongodb-org pritunl
+systemctl enable mongod 
+systemctl enable pritunl
+
+mkdir -p /dev/net
+mknod /dev/net/tun c 10 200
+chmod 666 /dev/net/tun
 
 cat >> /etc/rc.local <<EOF
 mkdir -p /dev/net
 mknod /dev/net/tun c 10 200
 chmod 666 /dev/net/tun
-/usr/bin/mongod --syslog
-/usr/bin/pritunl start -d
 EOF
 
-/usr/bin/mongod --syslog
-/usr/bin/pritunl setup-key
-/usr/bin/pritunl start -d
+systemctl start mongod
+systemctl start pritunl
+
+#/usr/bin/pritunl setup-key
+#/usr/bin/pritunl start -d
 echo "Finished install. GO TO https://IP to setup VPN."
 ```
 
