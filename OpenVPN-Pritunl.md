@@ -1,6 +1,7 @@
 # Pritunl OpenVPN server:
 
 [https://docs.pritunl.com/docs](https://docs.pritunl.com/docs)
+works ok on Debian 10/11 (mongo uses "buster" apt repositiory for "bullseye").
 
 ```
 cat > /etc/apt/sources.list.d/pritunl.list << EOF
