@@ -23,7 +23,7 @@ chmod 666 /dev/net/tun
 /usr/bin/pritunl start -d
 EOF
 
-/usr/bin/mongod --fork --syslog
+/usr/bin/mongod --syslog
 /usr/bin/pritunl setup-key
 /usr/bin/pritunl start -d
 echo "Finished install. GO TO https://IP to setup VPN."
