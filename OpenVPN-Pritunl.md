@@ -8,5 +8,5 @@ curl -L https://raw.githubusercontent.com/matveynator/sysadminscripts/main/pritu
 ## Uninstall:
 For full uninstall edit /etc/rc.local
 ```
-apt-get --purge remove pritunl* mongodb-*
+apt-get --purge remove pritunl* mongodb-* openvpn
 ```
