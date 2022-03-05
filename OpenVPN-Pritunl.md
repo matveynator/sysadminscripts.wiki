@@ -14,9 +14,7 @@ wget -qO - https://www.mongodb.org/static/pgp/server-5.0.asc | apt-key add -
 apt-get --assume-yes install apt-transport-https
 apt-get update
 apt-get install -y mongodb-org pritunl
-pritunl setup-key
-pritunl start -d
-```
+
 cat >> /etc/rc.local <<EOF
 mkdir -p /dev/net
 mknod /dev/net/tun c 10 200
@@ -25,5 +23,12 @@ chmod 666 /dev/net/tun
 /usr/bin/pritunl start -d
 EOF
 
+pritunl setup-key
+pritunl start -d
+echo "GO TO https://IP"
+```
+
 ### GO TO configuration (https://docs.pritunl.com/docs/configuration-5):
+```
 https://IP
+```
