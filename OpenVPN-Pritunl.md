@@ -32,7 +32,7 @@ systemctl start pritunl
 
 #/usr/bin/pritunl setup-key
 #/usr/bin/pritunl start -d
-echo "Finished install. GO TO https://IP to setup VPN."
+echo "Finished install. Open https://$(hostname) to setup VPN."
 ```
 
 ### GO TO configuration (https://docs.pritunl.com/docs/configuration-5):
