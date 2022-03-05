@@ -19,7 +19,7 @@ cat >> /etc/rc.local <<EOF
 mkdir -p /dev/net
 mknod /dev/net/tun c 10 200
 chmod 666 /dev/net/tun
-/usr/bin/mongod --fork --syslog
+/usr/bin/mongod --syslog
 /usr/bin/pritunl start -d
 EOF
 
