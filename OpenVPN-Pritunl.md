@@ -6,7 +6,7 @@ deb https://repo.pritunl.com/unstable/apt $(lsb_release -cs) main
 EOF
 
 cat > /etc/apt/sources.list.d/mongodb-org-5.0.list <<EOF
-deb http://repo.mongodb.org/apt/debian $(lsb_release -cs)/mongodb-org/5.0 main
+deb http://repo.mongodb.org/apt/debian buster/mongodb-org/5.0 main
 EOF
 
 apt-key adv --keyserver hkp://keyserver.ubuntu.com --recv 7568D9BB55FF9E5287D586017AE645C0CF8E292A
