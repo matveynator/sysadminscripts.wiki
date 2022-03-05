@@ -14,5 +14,10 @@ wget -qO - https://www.mongodb.org/static/pgp/server-5.0.asc | sudo apt-key add 
 sudo apt-get --assume-yes install apt-transport-https
 sudo apt-get update
 sudo apt-get install -y mongodb-org pritunl
+sudo sudo pritunl setup-key
 sudo pritunl
 ```
+
+### GO TO 
+https://IP
+https://domain
