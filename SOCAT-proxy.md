@@ -1,0 +1,4 @@
+```
+socat TCP4-LISTEN:80,fork TCP4:IP:80
+socat TCP4-LISTEN:443,fork TCP4:IP:443
+```
