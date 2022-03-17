@@ -44,15 +44,24 @@ apt-get -y install mariadb-backup
 
 ### create dump (MySQL)
 ```
+mkdir -p /backup/xtrabackup
 echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
 innobackupex /backup/xtrabackup/; 
 innobackupex --apply-log /backup/xtrabackup/2021-06-25_16-41-30;
 ```
 
-### create dump (MariaDB)
+### create dump (MariaDB from docker)
 ```
+mkdir -p /backup/xtrabackup
 echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
 mariabackup --backup --target-dir=/backup/xtrabackup/ --datadir=/var/lib/mariadb-3306/data --logdir=/backup/mariadb-3306/binlogs/
+```
+
+### create dump (MariaDB normal)
+```
+mkdir -p /backup/xtrabackup
+echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
+mariabackup --backup --target-dir=/backup/xtrabackup/ --datadir=/var/lib/mysql --logdir=/var/log/mysql/
 ```
 
 ## restore dumps:
