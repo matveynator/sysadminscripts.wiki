@@ -59,9 +59,16 @@ mariabackup --backup --target-dir=/backup/xtrabackup/ --datadir=/var/lib/mariadb
 
 ### create dump (MariaDB normal)
 ```
-mkdir -p /backup/xtrabackup
-echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
-mariabackup --backup --target-dir=/backup/xtrabackup/ --datadir=/var/lib/mysql --logdir=/var/log/mysql/
+apt-get update;
+apt-get -y install mariadb-backup;
+rm -rf /backup/mariabackup;
+mkdir -p /backup/mariabackup;
+echo "show master status;" |mysql > /backup/mariabackup-master-status.txt
+mariabackup --backup --target-dir=/backup/mariabackup/ --datadir=/var/lib/mysql --logdir=/var/log/mysql/
+mariabackup --prepare --target-dir=/backup/mariabackup/ --datadir=/var/lib/mysql --logdir=/var/log/mysql/
+
+#restore:
+#rsync -avP --delete /backup/mariabackup root@IP:/var/lib/mysql/ ;
 ```
 
 ## restore dumps:
