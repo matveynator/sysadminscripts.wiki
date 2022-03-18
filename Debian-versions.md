@@ -30,6 +30,8 @@ apt-get update;
 
 # cleanup:
 ```
+apt-get update
+apt-get -y install curl screenfetch vim bash
 cp /etc/info /etc/info.`date +%s` &> /dev/null
 cat > /etc/info <<EOF
 всю доп информацию складываем сюда (чтобы по ночам знать что и как включается):
