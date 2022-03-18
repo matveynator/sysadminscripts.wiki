@@ -57,7 +57,7 @@ echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
 mariabackup --backup --target-dir=/backup/xtrabackup/ --datadir=/var/lib/mariadb-3306/data --logdir=/backup/mariadb-3306/binlogs/
 ```
 
-### create dump (MariaDB normal)
+### create dump (MariaDB mariabackup)
 ```
 apt-get update;
 apt-get -y install mariadb-backup;
