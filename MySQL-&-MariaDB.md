@@ -49,15 +49,22 @@ echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
 innobackupex /backup/xtrabackup/; 
 innobackupex --apply-log /backup/xtrabackup/2021-06-25_16-41-30;
 ```
-
-### create dump (MariaDB from docker)
+### create mariabackup copy (docker)
 ```
-mkdir -p /backup/xtrabackup
-echo "show master status;" |mysql > /backup/xtrabackup/master-status.txt
-mariabackup --backup --target-dir=/backup/xtrabackup/ --datadir=/var/lib/mariadb-3306/data --logdir=/backup/mariadb-3306/binlogs/
+apt-get update;
+apt-get -y install mariadb-backup;
+rm -rf /backup/mariabackup;
+mkdir -p /backup/mariabackup;
+echo "show master status;" |mysql > /backup/mariabackup-master-status.txt
+mariabackup --backup --target-dir=/backup/mariabackup/ --datadir=/var/lib/mariadb-3306/data --logdir=/backup/mariadb-3306/binlogs/
+mariabackup --prepare --target-dir=/backup/mariabackup/ --datadir=/var/lib/mariadb-3306/data --logdir=/backup/mariadb-3306/binlogs/
+
+#restore:
+#rsync -avP --delete /backup/mariabackup/* root@IP:/var/lib/mariadb-3306/data/ ;
+
 ```
 
-### create dump (MariaDB mariabackup)
+### create mariabackup copy (normal)
 ```
 apt-get update;
 apt-get -y install mariadb-backup;
@@ -68,7 +75,7 @@ mariabackup --backup --target-dir=/backup/mariabackup/ --datadir=/var/lib/mysql 
 mariabackup --prepare --target-dir=/backup/mariabackup/ --datadir=/var/lib/mysql --logdir=/var/log/mysql/
 
 #restore:
-#rsync -avP --delete /backup/mariabackup root@IP:/var/lib/mysql/ ;
+#rsync -avP --delete /backup/mariabackup/* root@IP:/var/lib/mysql/ ;
 ```
 
 ## restore dumps:
