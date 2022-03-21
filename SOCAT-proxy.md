@@ -2,8 +2,8 @@
 #!/bin/bash
 
 apt-get -y install socat net-tools &> /dev/null
-
-echo "please enter destination ip:"
+echo "============================"
+echo "Please enter destination ip:"
 read DST_IP
 
 [ "${DST_IP}" == "" ] && echo "empty ip!" && exit 1
