@@ -1,7 +1,8 @@
 ```
 #!/bin/bash
 
-apt-get -y install socat
+apt-get -y install socat net-tools &> /dev/null
+
 echo "please enter destination ip:"
 read DST_IP
 
