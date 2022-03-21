@@ -20,6 +20,6 @@ socat TCP4-LISTEN:443,fork TCP4:${DST_IP}:443 &
 
 echo "done"
 
-netstat -lpan |grep 80
-netstat -lpan |grep 443
+netstat -lpan |grep 80 |grep socat
+netstat -lpan |grep 443 |grep socat
 ```
