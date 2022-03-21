@@ -13,8 +13,10 @@ echo "stopping nginx and apache..."
 echo "done."
 
 echo "proxying with socat to ${DST_IP} ..."
+
 socat TCP4-LISTEN:80,fork TCP4:${DST_IP}:80 &
 socat TCP4-LISTEN:443,fork TCP4:${DST_IP}:443 &
+
 echo "done"
 
 netstat -lpan |grep 80
