@@ -1,3 +1,4 @@
+### proxy 80 and 443 port interactive script
 ```
 #!/bin/bash
 
@@ -22,4 +23,14 @@ echo "done"
 
 netstat -lpan |grep 80 |grep socat
 netstat -lpan |grep 443 |grep socat
+```
+
+### proxy 80 port
+```
+socat TCP4-LISTEN:80,fork TCP4:${DST_IP}:80
+```
+
+### proxy 443 port
+```
+socat TCP4-LISTEN:443,fork TCP4:${DST_IP}:443
 ```
