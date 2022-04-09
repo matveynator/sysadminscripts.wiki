@@ -1,16 +1,16 @@
-## Some useful commands:
+## Change password version <= 5.7.5
+```
+SET PASSWORD FOR 'user'@'IP' = PASSWORD('PASSSS');
+FLUSH PRIVILEGES;
+```
 
 ## Change password version > 5.7.5
 ```
 ALTER USER 'user'@'IP' IDENTIFIED BY 'PASSSS';
+FLUSH PRIVILEGES;
 ```
 
-## Change password version <= 5.7.5
-```
-SET PASSWORD FOR 'user'@'IP' = PASSWORD('PASSSS');
-```
-
-
+## Some useful commands:
 ```
 CREATE USER 'user'@'10.27.53.%/255.255.255.0' IDENTIFIED BY 'XXXXXXXX';
 SET PASSWORD FOR 'user'@'10.27.53.%/255.255.255.0' = PASSWORD('XXXXXXXX');
