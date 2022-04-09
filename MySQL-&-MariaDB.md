@@ -1,4 +1,16 @@
 ## Some useful commands:
+
+## Change password version > 5.7.5
+```
+ALTER USER 'user'@'IP' IDENTIFIED BY 'PASSSS';
+```
+
+## Change password version <= 5.7.5
+```
+SET PASSWORD FOR 'user'@'IP' = PASSWORD('PASSSS');
+```
+
+
 ```
 CREATE USER 'user'@'10.27.53.%/255.255.255.0' IDENTIFIED BY 'XXXXXXXX';
 SET PASSWORD FOR 'user'@'10.27.53.%/255.255.255.0' = PASSWORD('XXXXXXXX');
