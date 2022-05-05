@@ -3,6 +3,11 @@
 curl -L "https://git.io/JMHwJ" > /usr/local/bin/lxc-convert-from-vserver; chmod +x /usr/local/bin/lxc-convert-from-vserver; /usr/local/bin/lxc-convert-from-vserver 
 ```
 
+#disable systemd-networkd as it is A SHIT:
+```
+systemctl disable systemd-networkd
+```
+
 ##
 ```
 auto br0
