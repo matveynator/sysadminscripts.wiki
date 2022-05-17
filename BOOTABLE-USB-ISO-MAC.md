@@ -10,5 +10,5 @@ diskutil list
 
 ### burn to usb:
 ```
-sudo dd if=/path/to/target.img of=/dev/rdiskN bs=1m
+sudo dd if=/path/to/target.img of=/dev/rdiskN bs=10m
 ```
