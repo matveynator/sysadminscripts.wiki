@@ -1,6 +1,6 @@
 ### Convert the .iso file to .img using the convert option of hdiutil:
 ```
-hdiutil convert -format UDRW -o /path/to/target.img /path/to/source.iso
+hdiutil convert -format UDRW -o /path/to/target /path/to/source.iso
 ```
 
 ### find out usb disk:
