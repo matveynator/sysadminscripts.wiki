@@ -28,6 +28,24 @@ rm /etc/apt/sources.list.d/*
 apt-get update; 
 ```
 
+# bullseye
+```
+cat > /etc/apt/sources.list <<EOF
+#binary
+deb http://deb.debian.org/debian/ $(lsb_release -cs) main contrib non-free
+deb http://deb.debian.org/debian/ $(lsb_release -cs)-updates main contrib non-free
+#deb http://deb.debian.org/debian $(lsb_release -cs)-proposed-updates main contrib non-free
+deb http://deb.debian.org/debian-security/ $(lsb_release -cs)-security main contrib non-free
+#deb http://deb.debian.org/debian/ $(lsb_release -cs)-backports main contrib non-free
+#sources
+deb-src http://deb.debian.org/debian/ $(lsb_release -cs) main contrib non-free
+deb-src http://deb.debian.org/debian/ $(lsb_release -cs)-updates main contrib non-free
+#deb-src http://deb.debian.org/debian $(lsb_release -cs)-proposed-updates main contrib non-free
+deb-src http://deb.debian.org/debian-security/ $(lsb_release -cs)-security main contrib non-free
+#deb-src http://deb.debian.org/debian/ $(lsb_release -cs)-backports main contrib non-free
+EOF
+```
+
 # cleanup:
 ```
 apt-get update
