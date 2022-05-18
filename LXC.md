@@ -42,3 +42,28 @@ bridge_stp off
 dns-nameservers 1.1.1.1 8.8.8.8
 up ip route add 1.2.3.5/32 dev br0
 ```
+
+## unprivilegged
+```
+cat > /var/lib/lxc/${name}/config <<EOF
+lxc.start.auto = 1
+lxc.rootfs.path = /var/lib/lxc/${name}/rootfs
+lxc.include = /usr/share/lxc/config/debian.common.conf
+lxc.mount.fstab = /var/lib/lxc/${name}/fstab
+lxc.uts.name = ${name}
+lxc.arch = amd64
+lxc.autodev = 1
+lxc.cgroup.memory.limit_in_bytes = ${memory}
+lxc.cgroup.cpuset.cpus = ${cpus}
+lxc.mount.auto = cgroup-full:rw
+lxc.apparmor.profile = unconfined
+lxc.cgroup.devices.allow = a
+
+lxc.net.0.type = veth
+lxc.net.0.flags = up
+lxc.net.0.name = eth0
+lxc.net.0.link = br0
+lxc.net.0.ipv4.address = ${eth0ipv4}/${eth0prefix}
+lxc.net.0.ipv4.gateway = ${eth0gateway}
+EOF
+```
