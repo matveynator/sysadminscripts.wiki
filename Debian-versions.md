@@ -44,6 +44,7 @@ deb-src http://deb.debian.org/debian/ $(lsb_release -cs)-updates main contrib no
 deb-src http://deb.debian.org/debian-security/ $(lsb_release -cs)-security main contrib non-free
 #deb-src http://deb.debian.org/debian/ $(lsb_release -cs)-backports main contrib non-free
 EOF
+apt-get update; 
 ```
 
 # cleanup:
