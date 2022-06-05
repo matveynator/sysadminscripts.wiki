@@ -28,7 +28,7 @@ Flood, SYN-ACK Flood и ACK Flood.  Например, если в обычной
 
 ```
    echo 2500000 > /sys/module/nf_conntrack/parameters/hashsize
-   sysctl -w net/netfilter/nf_conntrack_max=2000000
+   sysctl -w net/netfilter/nf_conntrack_max=99999999
 ```
 
 Исключаем SYN-пакеты из обработки в системе отслеживания соединений (таблица
