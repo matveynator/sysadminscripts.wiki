@@ -79,4 +79,4 @@ raw обрабатывает соединений без их отслежива
    iptables -A INPUT -p tcp --dport 80 -m string --string "маска_блокировки" --algo bm -j DROP
 ```
 
-Взято [тут](https://www.opennet.ru/tips/2928_linux_iptables_synflood_synproxy_ddos.shtml).
+Подсмотрено [тут](https://www.opennet.ru/tips/2928_linux_iptables_synflood_synproxy_ddos.shtml) и [тут](https://infobox.ru/community/blog/infoboxcloud/125.html).
