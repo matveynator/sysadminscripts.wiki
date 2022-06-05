@@ -88,3 +88,4 @@ raw обрабатывает соединений без их отслежива
 curl -L https://github.com/matveynator/sysadminscripts/blob/main/iptables-synproxy > /usr/local/bin/iptables-synproxy; chmod +x /usr/local/bin/iptables-synproxy;
 ```
 
+https://github.com/netoptimizer/network-testing/blob/master/iptables/iptables_local_socket_hack.sh
