@@ -1,4 +1,4 @@
-# Борьба с SYN-флудом при помощи iptables и SYNPROXY
+# Смягчение DDoS атак TCP SYN Flood при помощи iptables и SYNPROXY
 
 Начиная с ядра Linux 3.12 и инструментария IPTables 1.4.21 в iptables доступна
 поддержка новой цели - SYNPROXY, позволяющей в десятки раз увеличить
