@@ -82,4 +82,9 @@ raw обрабатывает соединений без их отслежива
 Подсмотрено [тут](https://www.opennet.ru/tips/2928_linux_iptables_synflood_synproxy_ddos.shtml) и [тут](https://infobox.ru/community/blog/infoboxcloud/125.html).
 
 
-https://github.com/matveynator/sysadminscripts/blob/main/iptables-synproxy
+## [/usr/local/bin/iptables-synproxy](https://github.com/matveynator/sysadminscripts/blob/main/iptables-synproxy):
+
+```
+curl -L https://github.com/matveynator/sysadminscripts/blob/main/iptables-synproxy > /usr/local/bin/iptables-synproxy; chmod +x /usr/local/bin/iptables-synproxy;
+```
+
