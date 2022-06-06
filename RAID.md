@@ -1,3 +1,10 @@
+### new megaraid:
+
+```
+curl -L "https://github.com/matveynator/sysadminscripts/raw/main/debian/megacli_8.07.14-2_all.deb" > /tmp/megacli_8.07.14-2_all.deb; dpkg -i /tmp/megacli_8.07.14-2_all.deb;
+```
+
+
 ### вот так проверяется диск на ошибки:
 
 ```
