@@ -5,8 +5,19 @@ qemu-img create -f qcow2 /backup/diskE.qcow2 300G
 ```
 
 
+```
+virsh define /tmp/win.xml
+
+virsh list --all
+
+virsh edit win
+
+virsh start win
+```
+
 
 ```
+cat > /tmp/win.xml <<EOF
 <domain type='kvm' id='6' xmlns:qemu='http://libvirt.org/schemas/domain/qemu/1.0'>
   <name>win</name>
   <uuid>c98cac7d-ed25-4348-9823-958fde529624</uuid>
@@ -190,4 +201,5 @@ qemu-img create -f qcow2 /backup/diskE.qcow2 300G
     <qemu:arg value='type=2'/>
   </qemu:commandline>
 </domain>
+EOF
 ```
