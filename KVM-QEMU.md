@@ -1,4 +1,6 @@
 ```
+apt-get install qemu qemu-kvm libvirt-clients libvirt-daemon-system virtinst bridge-utils
+
 qemu-img create -f qcow2 /backup/diskC.qcow2 100G
 qemu-img create -f qcow2 /backup/diskD.qcow2 200G
 qemu-img create -f qcow2 /backup/diskE.qcow2 300G
