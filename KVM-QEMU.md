@@ -10,13 +10,13 @@ qemu-img create -f qcow2 /backup/diskE.qcow2 300G
 <domain type='kvm' id='6' xmlns:qemu='http://libvirt.org/schemas/domain/qemu/1.0'>
   <name>win</name>
   <uuid>c98cac7d-ed25-4348-9823-958fde529624</uuid>
-  <memory unit='KiB'>40972288</memory>
-  <currentMemory unit='KiB'>40972288</currentMemory>
+  <memory unit='KiB'>16777216</memory>
+  <currentMemory unit='KiB'> 16777216</currentMemory>
   <memoryBacking>
     <nosharepages/>
     <locked/>
   </memoryBacking>
-  <vcpu placement='static'>8</vcpu>
+  <vcpu placement='static'>4</vcpu>
   <resource>
     <partition>/machine</partition>
   </resource>
