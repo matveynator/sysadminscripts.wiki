@@ -174,6 +174,19 @@ sgdisk -G /dev/sdc
 
 ```
 
+### Disable periodic software raid checks:
+
+```
+systemctl disable mdcheck_start.timer;
+systemctl disable mdcheck_continue.timer;
+```
+
+### Check periodic software raid checks status:
+
+```
+systemctl status mdcheck_start.timer;
+systemctl status mdcheck_continue.timer;
+```
 
 
 ### Soft RAID1
