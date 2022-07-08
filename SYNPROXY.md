@@ -85,7 +85,7 @@ raw обрабатывает соединений без их отслежива
 ## скрипт: [/usr/local/bin/iptables-synproxy](https://github.com/matveynator/sysadminscripts/blob/main/iptables-synproxy)
 
 ```
-curl -L https://github.com/matveynator/sysadminscripts/blob/main/iptables-synproxy > /usr/local/bin/iptables-synproxy; chmod +x /usr/local/bin/iptables-synproxy;
+curl -L https://raw.githubusercontent.com/matveynator/sysadminscripts/main/iptables-synproxy > /usr/local/bin/iptables-synproxy; chmod +x /usr/local/bin/iptables-synproxy;
 ```
 
 
