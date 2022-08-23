@@ -1,12 +1,12 @@
 ## Как стать "contributer"?
 
-1. Форкаем оригинальный проект https://github.com/project/repo кнопкой "Fork".
+1. Форкаем оригинальный проект https://github.com/matveynator/sysadminscripts.git кнопкой "Fork".
 
 2. Клонируем форк себе на компьютер
 
 ```
-git clone https://github.com/my_account/repo
-cd repo
+git clone https://github.com/my_account/sysadminscripts.git
+cd sysadminscripts
 ```
 
 3. Создаем новую ветку
@@ -18,7 +18,7 @@ git checkout -b myfix
 4. Создаем upstream на оригинальный проект
 
 ```
-git remote add upstream https://github.com/project/repo
+git remote add upstream https://github.com/matveynator/sysadminscripts.git
 ```
 
 5. Меняем файлы
@@ -31,7 +31,7 @@ git commit -am "My fixes"
 git push -u origin new_branch
 ```
 
-7. Переходим в свой проект https://github.com/my_account/repo и жмем кнопку Compare & pull
+7. Переходим в свой проект https://github.com/my_account/sysadminscripts и жмем кнопку Compare & pull
 
 8. Описываем какую проблему решает Пул Реквест с кратким описанием, зачем сделано изменение
 
