@@ -2,7 +2,7 @@
 
 1. Форкаем оригинальный проект https://github.com/matveynator/sysadminscripts.git кнопкой "Fork".
 
-2. Клонируем форк себе на компьютер
+2. Клонируем свой форк к себе на компьютер
 
 ```
 git clone https://github.com/my_account/sysadminscripts.git
