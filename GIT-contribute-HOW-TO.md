@@ -1,4 +1,4 @@
-# Как внести изменения в данные скрипты или как помочь проекту (как стать "contributer").?
+# Как внести изменения в [sysadminscripts](https://github.com/matveynator/sysadminscripts) или как помочь проекту (как стать "contributer").?
 
 1. Форкаем оригинальный проект https://github.com/matveynator/sysadminscripts.git кнопкой "Fork".
 
