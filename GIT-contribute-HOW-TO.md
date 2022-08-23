@@ -2,7 +2,7 @@
 
 1. Форкаем оригинальный проект https://github.com/matveynator/sysadminscripts.git кнопкой "Fork".
 
-2. Клонируем свой форк к себе на компьютер
+2. Клонируем СВОЙ форк к СЕБЕ на компьютер:
 
 ```
 git clone https://github.com/my_account/sysadminscripts.git
@@ -27,7 +27,7 @@ git remote add upstream https://github.com/matveynator/sysadminscripts.git
 
 ```
 git add .
-git commit -am "My fixes"
+git commit -am "Мои улучшения"
 git push -u origin new_branch
 ```
 
