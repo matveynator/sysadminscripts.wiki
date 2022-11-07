@@ -1,3 +1,10 @@
+## fix ???
+
+```
+setattr -R --~barrier /vservers/*
+setattr -R --~barrier /var/lib/vservers/*
+```
+
 ## debian >= 10 no support unfortunately :(
 
 ## debian 9 "stretch"
