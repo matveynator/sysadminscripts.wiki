@@ -4,7 +4,7 @@
 apt-get -y install ufw
 
 #install ufw-docker (for docker traffic):
-curl -f https://github.com/chaifeng/ufw-docker/raw/master/ufw-docker > /usr/local/bin/ufw-docker; chmod +x /usr/local/bin/ufw-docker; /usr/local/bin/ufw-docker install;
+curl -L https://github.com/chaifeng/ufw-docker/raw/master/ufw-docker > /usr/local/bin/ufw-docker; chmod +x /usr/local/bin/ufw-docker; /usr/local/bin/ufw-docker install;
 
 #allow local services ssh:
 ufw allow 22
