@@ -1,14 +1,20 @@
 
-# block external non routable ips:
+# install ufw:
 ```
-apt-get install ufw
+apt-get -y install ufw
+
+
+#allow docker traffic:
 curl -f https://github.com/chaifeng/ufw-docker/raw/master/ufw-docker > /usr/local/bin/ufw-docker; chmod +x /usr/local/bin/ufw-docker; /usr/local/bin/ufw-docker install;
 
 
-#allow local services http/https/ext dns:
+#allow local services ssh:
 ufw allow 22
+
+#allow docker services http/https
 ufw-docker allow 80
 ufw-docker allow 443
+
 ufw enable
 
 #disable external traffic to non routable ips:
