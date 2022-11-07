@@ -1,12 +1,10 @@
 
-# install ufw:
 ```
+#install ufw (for local traffic):
 apt-get -y install ufw
 
-
-#install ufw-docker (allow docker traffic):
+#install ufw-docker (for docker traffic):
 curl -f https://github.com/chaifeng/ufw-docker/raw/master/ufw-docker > /usr/local/bin/ufw-docker; chmod +x /usr/local/bin/ufw-docker; /usr/local/bin/ufw-docker install;
-
 
 #allow local services ssh:
 ufw allow 22
@@ -24,5 +22,4 @@ ufw deny out from any to 192.168.0.0/16
 ufw deny out from any to 100.64.0.0/10
 ufw deny out from any to 198.18.0.0/15
 ufw deny out from any to 169.254.0.0/16
-
 ```
