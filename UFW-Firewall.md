@@ -13,6 +13,18 @@ ufw allow 22
 ufw-docker allow 80
 ufw-docker allow 443
 
+#synproxy rules:
+cat >> /etc/ufw/before.rules <<EOF
+*raw
+-A PREROUTING -p tcp -m tcp --tcp-flags FIN,SYN,RST,ACK SYN -j CT --notrack
+COMMIT
+
+*filter
+-A ufw-before-logging-input -p tcp -m tcp -m conntrack --ctstate INVALID,UNTRACKED -j SYNPROXY --sack-perm --timestamp --wscale 7 --mss 1460
+-A ufw-before-logging-input -m conntrack --ctstate INVALID -j DROP
+COMMIT
+EOF
+
 ufw enable
 
 #disable external traffic to non routable ips:
