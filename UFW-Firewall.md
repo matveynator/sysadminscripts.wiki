@@ -9,9 +9,9 @@ curl -L https://github.com/chaifeng/ufw-docker/raw/master/ufw-docker > /usr/loca
 #allow local services ssh:
 ufw allow 22
 
-#allow docker services http/https
-ufw-docker allow 80
-ufw-docker allow 443
+#allow docker services:
+#ufw-docker allow DOCKER-CONTAINER-NAME
+
 
 #synproxy rules:
 cat >> /etc/ufw/before.rules <<EOF
