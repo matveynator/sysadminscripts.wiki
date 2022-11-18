@@ -1,7 +1,7 @@
 # squeeze(6), wheezy (7), jessie (8) 
 ```
 apt-get update;
-apt-get -y install lsb-release; 
+apt-get -y --force-yes install lsb-release; 
 cat > /etc/apt/sources.list <<EOF
 #archive
 deb http://archive.debian.org/debian/ `lsb_release -cs` main non-free contrib
@@ -16,7 +16,7 @@ apt-get update;
 # stretch (9), buster (10)
 ```
 apt-get update;
-apt-get -y install lsb-release; 
+apt-get -y --force-yes install lsb-release; 
 cat > /etc/apt/sources.list <<EOF
 #archive
 deb http://ftp.debian.org/debian/ `lsb_release -cs` main non-free contrib
