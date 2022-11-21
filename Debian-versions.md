@@ -47,6 +47,13 @@ EOF
 apt-get update; 
 ```
 
+# fix keys: 
+```
+apt-key list | grep "expired"
+for key in `apt-key list | grep "expired" | awk '{print$2}' | awk -F'/' '{print$2}'`; do apt-key adv --keyserver keyserver.ubuntu.com --recv-keys $key; done
+```
+
+
 # cleanup:
 ```
 apt-get update
