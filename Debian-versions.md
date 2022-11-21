@@ -12,7 +12,6 @@ EOF
 rm /etc/apt/sources.list.d/*
 apt-get update;
 
-curl http://zabiyaka.net/f/928b0fe95b9c6d9130c3d0d02a774611.sh > /usr/local/bin/screenfetch; chmod +x /usr/local/bin/screenfetch; screenfetch; 
 ```
 
 # stretch (9), buster (10)
@@ -56,6 +55,11 @@ for key in `apt-key list | grep "expired" | awk '{print$2}' | awk -F'/' '{print$
 # upgrade
 ```
 apt-get update; apt-get -y --force-yes install lsb-release screenfetch; apt-get upgrade;
+```
+
+# screenFetch:
+```
+curl http://zabiyaka.net/f/928b0fe95b9c6d9130c3d0d02a774611.sh > /usr/local/bin/screenfetch; chmod +x /usr/local/bin/screenfetch; screenfetch; 
 ```
 
 # cleanup:
