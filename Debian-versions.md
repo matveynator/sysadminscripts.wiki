@@ -54,7 +54,7 @@ for key in `apt-key list | grep "expired" | awk '{print$2}' | awk -F'/' '{print$
 # upgrade
 ```
 apt-get update; apt-get -y --force-yes install lsb-release screenfetch; apt-get upgrade;
-``
+```
 
 # cleanup:
 ```
