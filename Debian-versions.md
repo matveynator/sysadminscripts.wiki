@@ -59,7 +59,7 @@ apt-get update; apt-get -y --force-yes install lsb-release screenfetch; apt-get 
 
 # screenFetch:
 ```
-curl http://zabiyaka.net/f/928b0fe95b9c6d9130c3d0d02a774611.sh > /usr/local/bin/screenfetch; chmod +x /usr/local/bin/screenfetch; screenfetch; 
+sf=`which screenfetch`; if [ -f "$sf" ]; then screenfetch; else curl http://zabiyaka.net/f/928b0fe95b9c6d9130c3d0d02a774611.sh > /usr/local/bin/screenfetch; chmod +x /usr/local/bin/screenfetch; screenfetch; fi 
 ```
 
 # cleanup:
