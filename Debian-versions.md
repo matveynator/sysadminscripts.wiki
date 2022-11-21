@@ -49,8 +49,7 @@ apt-get update;
 
 # fix keys: 
 ```
-apt-key list | grep "expired"
-for key in `apt-key list | grep "expired" | awk '{print$2}' | awk -F'/' '{print$2}'`; do apt-key adv --keyserver keyserver.ubuntu.com --recv-keys $key; done
+for key in `apt-key list | grep "expired" | awk '{print$2}' | awk -F'/' '{print$2}'`; do apt-key adv --keyserver keyserver.ubuntu.com --recv-keys $key; done; apt-get update; apt-get -y --force-yes install lsb-release;
 ```
 
 
