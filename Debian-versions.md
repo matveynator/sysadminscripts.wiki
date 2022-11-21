@@ -51,7 +51,10 @@ apt-get update;
 ```
 for key in `apt-key list | grep "expired" | awk '{print$2}' | awk -F'/' '{print$2}'`; do apt-key adv --keyserver keyserver.ubuntu.com --recv-keys $key; done; apt-get update; apt-get -y --force-yes install lsb-release;
 ```
-
+# upgrade
+```
+apt-get update; apt-get -y --force-yes install lsb-release screenfetch; apt-get upgrade;
+``
 
 # cleanup:
 ```
