@@ -28,10 +28,10 @@ git remote add upstream git@github.com:matveynator/sysadminscripts.git
 ```
 git add .
 git commit -am "Мои улучшения"
-git push -u origin sysadminscripts
+git push -u origin myfix
 ```
 
-7. Переходим в свой проект https://github.com/my_account/sysadminscripts и жмем кнопку Compare & pull
+7. Переходим в свой проект https://github.com/YOURACCOUNT/sysadminscripts и жмем кнопку Compare & pull
 
 8. Описываем какую проблему решает Пул Реквест с кратким описанием, зачем сделано изменение
 
