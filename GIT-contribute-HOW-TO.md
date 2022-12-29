@@ -1,11 +1,11 @@
-# Как внести изменения в [sysadminscripts](https://github.com/matveynator/sysadminscripts) или как помочь проекту (как стать "contributer")?
+## Как внести изменения в [sysadminscripts](https://github.com/matveynator/sysadminscripts) или как помочь проекту (как стать "contributer")?
 
 1. Форкаем оригинальный проект https://github.com/matveynator/sysadminscripts.git кнопкой "Fork".
 
 2. Клонируем СВОЙ форк к СЕБЕ на компьютер:
 
 ```
-git clone git@github.com:matveynator/sysadminscripts.git
+git clone git@github.com:YOURGITHUBACCOUNT/sysadminscripts.git
 cd sysadminscripts
 ```
 
@@ -31,7 +31,7 @@ git commit -am "Мои улучшения"
 git push -u origin myfix
 ```
 
-7. Переходим в свой проект https://github.com/YOURACCOUNT/sysadminscripts и жмем кнопку Compare & pull
+7. Переходим в свой проект https://github.com/YOURGITHUBACCOUNT/sysadminscripts и жмем кнопку Compare & pull
 
 8. Описываем какую проблему решает Пул Реквест с кратким описанием, зачем сделано изменение
 
