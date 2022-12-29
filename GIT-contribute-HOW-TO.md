@@ -1,6 +1,6 @@
-## Как внести изменения в [sysadminscripts](https://github.com/matveynator/sysadminscripts) или как помочь проекту (как стать "contributer")?
+## Как внести изменения в [sysadminscripts](https://github.com/matveynator/sysadminscripts) и как помочь проекту (как стать "contributer")?
 
-1. Форкаем оригинальный проект https://github.com/matveynator/sysadminscripts.git кнопкой "Fork".
+1. Форкаем оригинальный проект https://github.com/matveynator/sysadminscripts.git  или wiki: https://github.com/matveynator/sysadminscripts.wiki.git кнопкой "Fork".
 
 2. Клонируем СВОЙ форк к СЕБЕ на компьютер:
 ```
