@@ -5,7 +5,7 @@
 2. Клонируем СВОЙ форк к СЕБЕ на компьютер:
 
 ```
-git clone https://github.com/my_account/sysadminscripts.git
+git clone git@github.com:matveynator/sysadminscripts.git
 cd sysadminscripts
 ```
 
@@ -18,7 +18,7 @@ git checkout -b myfix
 4. Создаем upstream на оригинальный проект
 
 ```
-git remote add upstream https://github.com/matveynator/sysadminscripts.git
+git remote add upstream git@github.com:matveynator/sysadminscripts.git
 ```
 
 5. Меняем файлы
@@ -28,7 +28,7 @@ git remote add upstream https://github.com/matveynator/sysadminscripts.git
 ```
 git add .
 git commit -am "Мои улучшения"
-git push -u origin new_branch
+git push -u origin sysadminscripts
 ```
 
 7. Переходим в свой проект https://github.com/my_account/sysadminscripts и жмем кнопку Compare & pull
