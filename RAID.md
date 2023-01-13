@@ -102,6 +102,14 @@ megacli -PDList -Aall
 megacli -PDList -aAll | egrep "Enclosure Device ID:|Slot Number:|Inquiry Data:|Error Count:|state"
 ```
 
+### megaraid hot swap 252-1 drive
+выполняем три команды и пишем в техподдержку чтобы меняли диск онлайн (без выключения сервера)
+```
+megacli pdoffline physdrv[252:1] a0
+megacli pdmarkmissing physdrv[252:1] a0
+megacli pdprprmv physdrv[252:1] a0
+```
+
 ### остановка проверки
 ```
 echo idle > /sys/block/md3/md/sync_action
