@@ -1,3 +1,6 @@
+[Потерянный megaraid на DELL после hot-swap](https://www.dell.com/support/kbdoc/de-de/000122457/how-to-import-a-foreign-configuration-in-the-raid-controller-using-the-system-setup-menu?lang=en)
+
+
 ### new megaraid:
 
 ```
