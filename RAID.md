@@ -158,7 +158,19 @@ passwd root
 ```
 
 
-### Починка мегарейди диска
+#сканируем потерянные конфигурации:
+```
+#Bring bad to good
+megacli -CfgForeign -Scan -aALL 
+#megacli -CfgForeign -Clear -aALL <- незнаю зачем????! может быть опасно?
+```
+
+#восстанавливаем потерянную конфигурацию
+```
+megacli -CfgForeign -Import -a0
+```
+
+### Принудительно втыкаем поломанный диск обратно: (если случайно отвалился)
 ```
 megacli -PDList -aAll | egrep "Enclosure Device ID:|Slot Number:|Firmware state:|Inquiry Data:|Error Count:"
 megacli -LDInfo -Lall -Aall
