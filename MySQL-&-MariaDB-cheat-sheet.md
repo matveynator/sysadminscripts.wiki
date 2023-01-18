@@ -1,3 +1,8 @@
+## Gracefull shutdown:
+```
+mysqladmin shutdown
+```
+
 ## Change password version <= 5.7.5
 ```
 SET PASSWORD FOR 'user'@'IP' = PASSWORD('PASSSS');
