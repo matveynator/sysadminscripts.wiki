@@ -21,7 +21,7 @@ nice -n19 ionice -c 3
 trickle -u 5000 -d 5000 nice -n19 ionice -c 3  
 ```
 
-#head of server
+#iowait:
 ```
-while true; do date; vps auxf | awk '{if($10~"D") print $0;}'; sleep 1; done
+while true; do date; ps auxf | awk '{if($8~"D") print $0;}'; sleep 1; done
 ```
