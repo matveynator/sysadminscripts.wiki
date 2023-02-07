@@ -28,5 +28,5 @@ while true; do date; ps auxf | awk '{if($8~"D") print $0;}'; sleep 1; done
 
 #iowait vserver head:
 ```
-while true; do date; ps auxf | awk '{if($10~"D") print $0;}'; sleep 1; done
+while true; do date; vps auxf | awk '{if($10~"D") print $0;}'; sleep 1; done
 ```
