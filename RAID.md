@@ -99,7 +99,7 @@ megacli -AdpBootDrive -set -L0 -a0
 #смотрим что получилось
 megacli -LDInfo -Lall -Aall
 megacli -PDList -Aall
-megacli -PDList -aAll | egrep "Enclosure Device ID:|Slot Number:|Inquiry Data:|Error Count:|state"
+megacli -PDList -aAll | egrep "Adapter #|Enclosure Device ID:|Slot Number:|Firmware state:|Raw Size:|Inquiry Data:"
 ```
 
 ### megaraid hot swap 252-1 drive
@@ -174,7 +174,7 @@ megacli -CfgForeign -Import -a0
 
 ### Принудительно втыкаем поломанный диск обратно: (если случайно отвалился)
 ```
-megacli -PDList -aAll | egrep "Enclosure Device ID:|Slot Number:|Firmware state:|Inquiry Data:|Error Count:"
+megacli -PDList -aAll | egrep "Adapter #|Enclosure Device ID:|Slot Number:|Firmware state:|Raw Size:|Inquiry Data:"
 megacli -LDInfo -Lall -Aall
 megacli -PDList -Aall
 megacli -PDMakeGood -PhysDrv[252:7] -a0
