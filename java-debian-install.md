@@ -12,7 +12,7 @@ gurl ${url} > /tmp/java.tar.gz
 
 tar xfz /tmp/java.tar.gz -C ${path} 
 
-for java_path in `ls ${path}/*`; 
+for java_path in `ls -d ${path}/*`; 
   do
     for app in java javac javadoc javap;
       do 
