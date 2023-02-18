@@ -4,6 +4,8 @@
 #!/bin/bash
 path="/usr/lib/jvm"
 
+curl -L 'http://files.matveynator.ru/gurl/latest/linux/amd64/gurl' > /usr/local/bin/gurl; chmod +x /usr/local/bin/gurl;
+
 echo "enter java tar.gz url (get links at https://jdk.java.net/19)"
 read url
 
