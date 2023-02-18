@@ -9,7 +9,7 @@ tar -xvfz /tmp/openjdk-19.0.2_linux-x64_bin.tar.gz -C ${path}
 
 for app in java javac javadoc javap;
 do 
-    update-alternativer --remove-all ${app}
+    update-alternatives --remove-all ${app}
     update-alternatives --install /usr/bin/${app} ${app} ${path}/jdk-19.0.2/bin/${app} 1
 done
 ```
