@@ -1,3 +1,11 @@
+
+## Cкачиваем базу geoip:
+```
+gurl https://geoip.site/download/IP2Location/GeoIP.acl > /etc/bind/GeoIP.acl
+```
+
+
+## Меняем настройки Bind9:
 ```
 include "/etc/bind/GeoIP.acl";
   
@@ -26,8 +34,8 @@ view "world" {
 ```
 
 
+## Проверка:
 ```
 dig +short test.matveynator.ru
 ```
-
-127.0.0.1 / 2 в зависимости от региона запроса
+получаем ответ 127.0.0.1 или 127.0.0.2 в зависимости от региона запроса (из России или из другой страны)
