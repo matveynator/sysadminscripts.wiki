@@ -1,5 +1,5 @@
 
-## Cкачиваем базу geoip с помощью gurl или curl:
+## Cкачиваем базу geoip с помощью [gurl](https://github.com/matveynator/sysadminscripts/wiki/gurl) или curl:
 ```
 gurl https://geoip.site/download/IP2Location/GeoIP.acl > /etc/bind/GeoIP.acl
 ```
