@@ -9,7 +9,7 @@ curl https://geoip.site/download/IP2Location/GeoIP.acl > /etc/bind/GeoIP.acl
 ```
 
 
-## Меняем настройки Bind9:
+## Меняем настройки Bind9 (в конце /etc/bind/named.cnf):
 ```
 include "/etc/bind/GeoIP.acl";
   
