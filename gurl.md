@@ -1,6 +1,6 @@
 # gurl - golang version of curl with embedded SSL  (curl for old machines).
 
-[Download all versions here.](http://files.matveynator.ru/gurl/latest/linux)
+[Download all versions here.](http://files.matveynator.ru/gurl/latest)
 
 # Linux:
 
