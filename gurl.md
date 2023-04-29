@@ -1,4 +1,5 @@
-# gurl - golang version of curl with embedded SSL  (curl for old machines).
+# Gurl
+Gurl is a golang version of curl with embedded SSL - it is a curl for old machines.
 
 [Download all versions here.](http://files.matveynator.ru/gurl/latest)
 
