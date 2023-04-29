@@ -16,5 +16,5 @@ curl -L 'http://files.matveynator.ru/gurl/latest/linux/arm64/gurl' > /usr/local/
 
 ## i386:
 ```
-curl -L 'http://files.matveynator.ru/gurl/latest/linux/i386/gurl' > /usr/local/bin/gurl; chmod +x /usr/local/bin/gurl;
+curl -L 'http://files.matveynator.ru/gurl/latest/linux/386/gurl' > /usr/local/bin/gurl; chmod +x /usr/local/bin/gurl;
 ```
