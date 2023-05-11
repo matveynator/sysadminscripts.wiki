@@ -1,4 +1,4 @@
-### Problem: (Outdated SSL on Debian Squeeze, Wheezy, Stretch etc):
+### Problem: (Outdated SSL on Debian Squeeze, Wheezy, Jessie, Stretch etc):
 ```
 error: server certificate verification failed. CAfile: /etc/ssl/certs/ca-certificates.crt CRLfile: none
 ```
