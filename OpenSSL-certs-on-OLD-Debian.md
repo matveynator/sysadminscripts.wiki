@@ -1,9 +1,9 @@
-## Problem (Debian Squeeze, Wheezy, Stretch):
+### Problem: (Debian Squeeze, Wheezy, Stretch):
 ```
 error: server certificate verification failed. CAfile: /etc/ssl/certs/ca-certificates.crt CRLfile: none
 ```
 
-## Solution - copy /etc/ssl/certs from new Debian installation:
+### Solution: Copy /etc/ssl/certs from new Debian installation:
 ```
 ## make backup copy:
 mkdir -p /backup
