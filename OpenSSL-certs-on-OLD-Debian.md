@@ -12,3 +12,16 @@ rsync -avP /etc /backup/`date +%d%m%y-%s`
 ## replace with new certs:
 rsync -avP root@NEW-DEBIAN-HOST:/etc/ssl/certs /etc/ssl/
 ```
+
+
+### Problem: (Outdated curl:)
+```
+curl https://github.com
+curl: (35) error:1407742E:SSL routines:SSL23_GET_SERVER_HELLO:tlsv1 alert protocol version
+```
+
+### Solution: Install gurl (golang version of curl with embedded SSL):
+```
+curl -L 'http://files.matveynator.ru/gurl/latest/linux/amd64/gurl' > /usr/local/bin/gurl; chmod +x /usr/local/bin/gurl;
+gurl https://github.com
+```
