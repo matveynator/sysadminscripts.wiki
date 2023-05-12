@@ -3,7 +3,7 @@
 error: server certificate verification failed. CAfile: /etc/ssl/certs/ca-certificates.crt CRLfile: none
 ```
 
-### try to update certs:
+### Try to update certs (sometimes it is enouph):
 ```
 update-ca-certificates --fresh
 ```
