@@ -3,6 +3,11 @@
 error: server certificate verification failed. CAfile: /etc/ssl/certs/ca-certificates.crt CRLfile: none
 ```
 
+### try to update certs:
+```
+update-ca-certificates --fresh
+```
+
 ### Solution: Copy /etc/ssl/certs from newer Debian installation:
 ```
 ## make backup copy:
