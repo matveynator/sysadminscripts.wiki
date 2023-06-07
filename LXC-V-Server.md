@@ -12,9 +12,28 @@ lxc-attach --name lxc.name
 
 ### start/stop virtual machine:
 ```
-lxc-start lxc.name
-lxc-stop lxc.name
+lxc-start name
+lxc-stop name
 ```
+
+## Basic V-Server command set:
+
+### show running virtual machines:
+```
+vserver-stat
+```
+
+### attach to running virtual machine:
+```
+vserver name enter
+```
+
+### start/stop virtual machine:
+```
+vserver start name
+vserver stop name
+```
+
 
 ## lxc convert from vserver script Debian9 (lxc2.0):
 ```
