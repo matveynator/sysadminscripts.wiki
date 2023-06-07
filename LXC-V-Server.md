@@ -1,4 +1,4 @@
-## Basic LXC command set:
+# LXC commands:
 
 ### show running virtual machines:
 ```
@@ -16,7 +16,7 @@ lxc-start name
 lxc-stop name
 ```
 
-## Basic V-Server command set:
+# V-Server commands:
 
 ### show running virtual machines:
 ```
