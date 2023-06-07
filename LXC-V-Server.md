@@ -1,3 +1,21 @@
+## Basic LXC command set:
+
+### show running virtual machines:
+```
+lxc-ls -f
+```
+
+### attach to running virtual machine:
+```
+lxc-attach --name lxc.name
+```
+
+### start/stop virtual machine:
+```
+lxc-start lxc.name
+lxc-stop lxc.name
+```
+
 ## lxc convert from vserver script Debian9 (lxc2.0):
 ```
 curl -L "https://git.io/JMHwJ" > /usr/local/bin/lxc-convert-from-vserver; chmod +x /usr/local/bin/lxc-convert-from-vserver; /usr/local/bin/lxc-convert-from-vserver 
