@@ -23,7 +23,7 @@ systemctl reload xinetd
 
 
 ```
-!/bin/bash
+#!/bin/bash
 apt-get update
 apt-get install -y xinetd
 
