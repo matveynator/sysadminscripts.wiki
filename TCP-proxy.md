@@ -22,6 +22,47 @@ systemctl reload xinetd
 ```
 
 
+```
+!/bin/bash
+apt-get update
+apt-get install -y xinetd
+
+echo ""
+echo "Enter destination host or IP:"
+read dst_host
+
+echo ""
+echo "Enter destination ports (e.g., 80 443 19091 19092 20002 20001 20101):"
+read ports
+
+echo ""
+echo "OK: host=${dst_host}; ports=${ports};"
+echo "Press any key to continue or CTRL+C to abort..."
+read -n 1 -s
+
+for port in $ports; do
+echo "tcp proxy (/etc/xinetd.d/${port}): 0.0.0.0:${port} -> ${dst_host}:${port}"
+cat > /etc/xinetd.d/$port <<EOF
+service ${port}
+{
+    disable = no
+    type = UNLISTED
+    socket_type = stream
+    protocol = tcp
+    wait = no
+    redirect = $dst_host $port
+    bind = 0.0.0.0
+    port = $port
+    user = nobody
+}
+EOF
+systemctl reload xinetd
+netstat -lpan |grep $port
+done
+
+```
+
+
 ### proxy 80 and 443 port interactive script
 ```
 #!/bin/bash
