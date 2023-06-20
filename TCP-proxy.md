@@ -15,6 +15,7 @@ service 8888
  bind = 0.0.0.0
  port = 8888
  user = nobody
+ keepalive = yes
 }
 EOF;
 
@@ -54,6 +55,7 @@ service ${port}
     bind = 0.0.0.0
     port = $port
     user = nobody
+    keepalive = yes
 }
 EOF
 systemctl reload xinetd
