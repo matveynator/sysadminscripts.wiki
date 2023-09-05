@@ -1,3 +1,10 @@
+### check-memory: apt-get install edac-utils
+
+```
+edac-util -v
+edac-utils -v
+```
+
 ### new megaraid:
 
 ```
