@@ -1,5 +1,5 @@
 
-
+#xfs(stable):
 ```
 pvcreate /dev/sda
 vgcreate SPEED /dev/sda
@@ -7,6 +7,11 @@ lvcreate -n node02 -L60G SPEED
 lvextend -L+350G /dev/SPEED/node02
 mount /dev/SPEED/node02 /var/lib/lxc/node02
 xfs_growfs -d /var/lib/lxc/node02
+```
+
+#reiserfs (old good):
+```
+resize_reiserfs /dev/SPEED/node02
 ```
 
 
