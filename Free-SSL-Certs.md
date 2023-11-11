@@ -104,8 +104,9 @@ server {
 		proxy_set_header X-Real-IP $remote_addr;
 		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 		proxy_set_header X-Forwarded-Proto $scheme;
-		# Увеличиваем максимальный размер временного файла для проксирования до 1 ГБ
-		proxy_max_temp_file_size 1G;
+		# Устанавливаем максимальный размер временного файла для проксирования
+		proxy_max_temp_file_size 1024m;
+
 	}
 }
 ```
