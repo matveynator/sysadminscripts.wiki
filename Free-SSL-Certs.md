@@ -73,3 +73,39 @@ server {
         }
 }
 ```
+
+ 
+```
+server {
+	listen *:80;
+	server_name domain.com;
+
+	location /.well-known {
+		root /var/www/html;
+	}
+
+	location / {
+		return 301 https://$host$request_uri;
+	}
+}
+
+server {
+	server_name domain.com;
+	listen *:443 ssl;
+	ssl_certificate /root/.acme.sh/domain.com/fullchain.cer;
+	ssl_certificate_key /root/.acme.sh/domain.com/domain.com.key;
+
+	# Увеличиваем максимальный размер тела запроса до 1 ГБ
+	client_max_body_size 1G;
+
+	location / {
+		proxy_pass http://IP;
+		proxy_set_header Host $host;
+		proxy_set_header X-Real-IP $remote_addr;
+		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+		proxy_set_header X-Forwarded-Proto $scheme;
+		# Увеличиваем максимальный размер временного файла для проксирования до 1 ГБ
+		proxy_max_temp_file_size 1G;
+	}
+}
+```
