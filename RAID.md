@@ -220,8 +220,8 @@ systemctl status mdcheck_continue.timer;
 
 ### Soft RAID1
 ```
-mdadm --create /dev/md2 --chunk=64 --level=raid1 --raid-devices=2 /dev/nvme0n1p1 /dev/nvme1n1p1
-mdadm --create /dev/md2 --chunk=64 --level=raid1 --raid-devices=2 /dev/sdc1 /dev/sdd1
+mdadm --create /dev/md2 --level=raid1 --raid-devices=2 /dev/nvme0n1p1 /dev/nvme1n1p1
+mdadm --create /dev/md4 --level=raid1 --raid-devices=2 /dev/sda1 /dev/sdb1
 ```
 
 ### ВАЖНО! создание конфиг файла (чтобы не переименовалось в /dev/md127 !!!)
