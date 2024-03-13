@@ -257,8 +257,25 @@ default-character-set   = utf8mb4
 mysqlslap --port=3306 --user=USER --password=ПАРОЛЬ --auto-generate-sql --concurrency=700 --iterations=10 --number-int-cols=4 --number-char-cols=10 --auto-generate-sql-add-autoincrement --auto-generate-sql-load-type=mixed --auto-generate-sql-execute-number=50 --host=IP
 ```
 
+```
+Benchmark
+        Average number of seconds to run all queries: 1.218 seconds
+        Minimum number of seconds to run all queries: 0.903 seconds
+        Maximum number of seconds to run all queries: 1.783 seconds
+        Number of clients running queries: 700
+        Average number of queries per client: 50
+```
+
 ## 700 клиентов по 10 запросов:
 ```
 mysqlslap --port=3306 --user=USER --password=ПАРОЛЬ --auto-generate-sql --concurrency=700 --iterations=10 --number-int-cols=4 --number-char-cols=10 --auto-generate-sql-add-autoincrement --auto-generate-sql-load-type=mixed --auto-generate-sql-execute-number=10 --host=IP
 ```
 
+```
+Benchmark
+        Average number of seconds to run all queries: 0.302 seconds
+        Minimum number of seconds to run all queries: 0.216 seconds
+        Maximum number of seconds to run all queries: 0.651 seconds
+        Number of clients running queries: 700
+        Average number of queries per client: 10
+```
