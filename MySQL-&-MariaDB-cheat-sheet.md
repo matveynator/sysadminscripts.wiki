@@ -250,7 +250,7 @@ default-character-set   = utf8mb4
 ```
 
 
-# BENCHMARK:
+# BENCHMARK MYSQL:
 
 ## 700 клиентов по 50 запросов:
 ```
