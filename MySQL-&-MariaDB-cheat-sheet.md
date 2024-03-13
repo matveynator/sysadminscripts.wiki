@@ -182,3 +182,83 @@ if [ "${ftp_server}" != "" ]
   trickle -u 20000 -d 20000 nice -n19 ionice -c 3 lftp -c "set ftp:list-options -a; set ssl:verify-certificate no; open ftp://$ftpuser:$ftppass@$ftphost; lcd ${backup_path}; mkdir -p ${backup_path}; cd ${backup_path}; mirror --reverse --delete  --verbose" &> /dev/null
 fi
 ```
+
+### вот так была запущена база данных mariadb:
+
+```
+docker run -d \
+  --name mariadb-3306 \
+  -v /var/lib/mariadb-3306/conf.d:/etc/mysql/conf.d \
+  -v /var/lib/mariadb-3306/data:/var/lib/mysql \
+  -v /etc/timezone:/etc/timezone:ro \
+  -v /etc/localtime:/etc/localtime:ro \
+  -v /backup/mariadb-3306/binlogs:/var/log/mysql \
+  -e MYSQL_ROOT_PASSWORD=ПАРОЛЬСКРЫТ \
+  -e MYSQL_USER=root \
+  -e MYSQL_PASSWORD=ПАРОЛЬСКРЫТ \
+  -p 3306:3306 \
+  --restart=unless-stopped \
+  mariadb:10.1.48
+```
+
+### вот такой получился конфиг БД 48 CPU / 256G RAM:
+### cat /var/lib/mariadb-3306/conf.d/options.cnf 
+````
+[mysql]
+max_allowed_packet      = 512M
+default-character-set   = utf8mb4
+
+[mysqld]
+#skip-grant-tables
+skip-name-resolve
+server-id               = 6
+log_bin                 = /var/log/mysql/mysql-bin.log
+relay_log               = /var/log/mysql/slave/mysqld-relay-bin
+expire_logs_days        = 20
+max_allowed_packet      = 512M
+slave-skip-errors       = 1062
+character-set-server    = utf8mb4
+collation-server        = utf8mb4_general_ci
+
+# InnoDB settings
+innodb_buffer_pool_size          = 180G
+innodb_log_buffer_size           = 1G
+innodb_file_per_table            = 1
+innodb_print_all_deadlocks       = 1
+innodb_flush_method              = O_DIRECT
+innodb_doublewrite               = 0
+innodb_flush_neighbors           = 0
+innodb_io_capacity               = 20000
+innodb_io_capacity_max           = 40000
+innodb_change_buffer_max_size    = 80
+innodb_thread_concurrency        = 48
+innodb_read_io_threads           = 24
+innodb_write_io_threads          = 24
+
+#FULL ACID compliance (fault tolerant innodb_flush_log_at_trx_commit = 1,3 (0,2 speed but crashing))
+innodb_flush_log_at_trx_commit   = 2
+#sync_binlog                     = 0
+
+
+# Increase number of threads for handling connections
+max_connections                  = 4000
+thread_handling                  = pool-of-threads
+
+[mysqldump]
+max_allowed_packet      = 512M
+default-character-set   = utf8mb4
+```
+
+
+# BENCHMARK:
+
+## 700 клиентов по 50 запросов:
+```
+mysqlslap --port=3306 --user=USER --password=ПАРОЛЬ --auto-generate-sql --concurrency=700 --iterations=10 --number-int-cols=4 --number-char-cols=10 --auto-generate-sql-add-autoincrement --auto-generate-sql-load-type=mixed --auto-generate-sql-execute-number=50 --host=IP
+```
+
+## 700 клиентов по 10 запросов:
+```
+mysqlslap --port=3306 --user=USER --password=ПАРОЛЬ --auto-generate-sql --concurrency=700 --iterations=10 --number-int-cols=4 --number-char-cols=10 --auto-generate-sql-add-autoincrement --auto-generate-sql-load-type=mixed --auto-generate-sql-execute-number=10 --host=IP
+```
+
