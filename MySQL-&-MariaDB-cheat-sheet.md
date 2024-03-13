@@ -203,7 +203,7 @@ docker run -d \
 
 ### вот такой получился конфиг БД 48 CPU / 256G RAM:
 ### cat /var/lib/mariadb-3306/conf.d/options.cnf 
-````
+```
 [mysql]
 max_allowed_packet      = 512M
 default-character-set   = utf8mb4
