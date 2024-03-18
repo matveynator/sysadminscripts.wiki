@@ -211,9 +211,10 @@ default-character-set   = utf8mb4
 [mysqld]
 #skip-grant-tables
 skip-name-resolve
-server-id               = 6
+server-id               = 2
 log_bin                 = /var/log/mysql/mysql-bin.log
 relay_log               = /var/log/mysql/slave/mysqld-relay-bin
+log_slave_updates       = 1 #cascade slaves
 expire_logs_days        = 20
 max_allowed_packet      = 512M
 slave-skip-errors       = 1062
