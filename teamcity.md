@@ -4,7 +4,7 @@
 
 ## закрываем все кроме 22
 ```
-apt-get install ufw; ufw allow 22; ufw enable;
+apt-get update; apt-get -y install ufw; ufw allow 22; ufw enable;
 ```
 
 ## далее пробрасываем порты и заходим в тимсити
