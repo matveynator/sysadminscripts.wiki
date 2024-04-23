@@ -4,8 +4,9 @@
 pvcreate /dev/md4
 vgcreate SLOW /dev/md4
 lvcreate -n backup -L5T SLOW
+mkfs.xfs /dev/SLOW/backup
 
-mount /dev/SLOW/backup /backup
+mkdir -p /backup; mount /dev/SLOW/backup /backup
 
 lvextend -L+1T /dev/SLOW/backup
 xfs_growfs -d /backup
