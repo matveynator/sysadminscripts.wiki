@@ -1,13 +1,14 @@
 
 #xfs(stable):
 ```
-pvcreate /dev/sda
-vgcreate SPEED /dev/sda
-lvcreate -n node02 -L60G SPEED
+pvcreate /dev/md4
+vgcreate SLOW /dev/md4
 lvcreate -n backup -L5T SLOW
-lvextend -L+350G /dev/SPEED/node02
-mount /dev/SPEED/node02 /var/lib/lxc/node02
-xfs_growfs -d /var/lib/lxc/node02
+
+mount /dev/SLOW/backup /backup
+
+lvextend -L+1T /dev/SLOW/backup
+xfs_growfs -d /backup
 ```
 
 #reiserfs (old good):
