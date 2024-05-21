@@ -65,8 +65,8 @@ server {
 server {
         server_name domain.com;
         listen *:443 ssl;
-        ssl_certificate /root/.acme.sh/domain.com/fullchain.cer;
-        ssl_certificate_key /root/.acme.sh/domain.com/domain.com.key;
+        ssl_certificate /root/.acme.sh/domain.com_ecc/fullchain.cer;
+        ssl_certificate_key /root/.acme.sh/domain.com_ecc/domain.com.key;
 
         location / {
                 root /var/www/domain.com;
@@ -92,8 +92,8 @@ server {
 server {
 	server_name domain.com;
 	listen *:443 ssl;
-	ssl_certificate /root/.acme.sh/domain.com/fullchain.cer;
-	ssl_certificate_key /root/.acme.sh/domain.com/domain.com.key;
+	ssl_certificate /root/.acme.sh/domain.com_ecc/fullchain.cer;
+	ssl_certificate_key /root/.acme.sh/domain.com_ecc/domain.com.key;
 
 	# Увеличиваем максимальный размер тела запроса до 1 ГБ
 	client_max_body_size 1G;
