@@ -3,15 +3,14 @@
 ```
 #!/bin/bash
 path="/usr/lib/jvm"
+mkdir -p ${path}
 
-curl -L 'http://files.matveynator.ru/gurl/latest/linux/amd64/gurl' > /usr/local/bin/gurl; chmod +x /usr/local/bin/gurl;
-
-echo "enter java tar.gz url (get links at https://jdk.java.net/19)"
+echo "enter java tar.gz url (get links at https://jdk.java.net)"
 read url
 
 [ "${url}" == "" ] && echo "java url empty!" && exit 1
 
-gurl ${url} > /tmp/java.tar.gz
+curl -L ${url} > /tmp/java.tar.gz
 
 tar xfz /tmp/java.tar.gz -C ${path}
 
