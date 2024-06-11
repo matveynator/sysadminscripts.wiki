@@ -42,7 +42,8 @@ curl -L "https://git.io/JMHwJ" > /usr/local/bin/lxc-convert-from-vserver; chmod 
 
 #disable systemd-networkd as it is A SHIT:
 ```
-systemctl disable systemd-networkd
+systemctl disable systemd-networkd;
+systemctl disable systemd-resolved;
 ```
 
 ##
