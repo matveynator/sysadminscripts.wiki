@@ -46,6 +46,21 @@ systemctl disable systemd-networkd;
 systemctl disable systemd-resolved;
 ```
 
+#INSTALL bridge utils!
+```
+apt-get -y install bridge-utils;
+sleep 5;
+```
+
+#restart network
+```
+/etc/init.d/networking restart;
+sleep 5;
+systemctl restart networking;
+sleep 5;
+
+```
+
 ##
 ```
 auto br0
