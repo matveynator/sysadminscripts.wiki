@@ -9,6 +9,8 @@ edac-utils -v
 
 ```
 curl -L "https://github.com/matveynator/sysadminscripts/raw/main/debian/megacli_8.07.14-2_all.deb" > /tmp/megacli_8.07.14-2_all.deb; dpkg -i /tmp/megacli_8.07.14-2_all.deb;
+cat /opt/MegaRAID/MegaCli/MegaCli > /usr/local/bin/megacli;
+chmod +x /usr/local/bin/megacli
 ```
 
 ### new arcconf:
