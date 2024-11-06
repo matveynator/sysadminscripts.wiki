@@ -8,14 +8,26 @@ edac-utils -v
 ### new megaraid:
 
 ```
-curl -L "https://github.com/matveynator/sysadminscripts/raw/main/debian/megacli_8.07.14-2_all.deb" > /tmp/megacli_8.07.14-2_all.deb; dpkg -i /tmp/megacli_8.07.14-2_all.deb;
-cat /opt/MegaRAID/MegaCli/MegaCli > /usr/local/bin/megacli;
-chmod +x /usr/local/bin/megacli
+cat > /etc/apt/sources.list.d/hwraid.list <<EOF
+ deb http://hwraid.le-vert.net/debian wheezy main
+EOF
+
+curl https://hwraid.le-vert.net/debian/hwraid.le-vert.net.gpg.key | apt-key add -
+
+apt-get update;
+apt-get -y install megacli
 ```
 
 ### new arcconf:
 ```
-curl -L "https://github.com/matveynator/sysadminscripts/raw/main/debian/arcconf_3.07-23972_amd64.deb" > /tmp/arcconf_3.07-23972_amd64.deb; dpkg -i /tmp/arcconf_3.07-23972_amd64.deb;
+cat > /etc/apt/sources.list.d/hwraid.list <<EOF
+ deb http://hwraid.le-vert.net/debian wheezy main
+EOF
+
+curl https://hwraid.le-vert.net/debian/hwraid.le-vert.net.gpg.key | apt-key add -
+
+apt-get update;
+apt-get -y install arcconf
 ```
 
 
