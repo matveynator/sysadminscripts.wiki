@@ -1,5 +1,3 @@
-### Boot Partition UUID Script
-
 #### Why Use It?
 Keeps `/boot` consistent and reliable, even with hardware changes.
 
