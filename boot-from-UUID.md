@@ -54,4 +54,6 @@ sed -i "s|^$DEVICE|UUID=$UUID|g" /etc/fstab
 
 echo "The entry in /etc/fstab for $DEVICE has been successfully changed to use UUID=$UUID"
 EOF
+
+chmod +x /usr/local/bin/boot-from-uuid-fix
 ```
