@@ -71,4 +71,6 @@ echo "The entry in /etc/fstab for $DEVICE has been successfully changed to use U
 EOF
 
 chmod +x /usr/local/bin/boot-from-uuid-fix
+
+/usr/local/bin/boot-from-uuid-fix
 ```
