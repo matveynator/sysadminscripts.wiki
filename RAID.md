@@ -120,7 +120,7 @@ megacli -AdpBootDrive -set -L0 -a0
 #смотрим что получилось
 megacli -LDInfo -Lall -Aall
 megacli -PDList -Aall
-megacli -PDList -aAll | egrep "Adapter #|Enclosure Device ID:|Slot Number:|Firmware state:|Raw Size:|Inquiry Data:|^$"
+megacli -PDList -aAll | egrep "Adapter #|Enclosure Device ID:|Slot Number:|Firmware state:|Predictive Failure Count:|Raw Size:|Inquiry Data:|^$"
 ```
 
 ### megaraid hot swap 252-1 drive
