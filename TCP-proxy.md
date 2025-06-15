@@ -6,17 +6,25 @@ apt-get install -y xinetd
 cat > /etc/xinetd.d/8888 <<EOF
 service 8888
 {
- disable = no
- type = UNLISTED
- socket_type = stream
- protocol = tcp
- wait = no
- redirect = 10.9.8.7 8888
- bind = 0.0.0.0
- port = 8888
- user = nobody
- keepalive = yes
+    disable         = no
+    type            = UNLISTED
+    socket_type     = stream
+    protocol        = tcp
+    wait            = no
+    redirect        = 1.2.3.4 8888
+    bind            = 0.0.0.0
+    port            = 8888
+    user            = nobody
+    keepalive       = yes
+
+    instances       = UNLIMITED
+    per_source      = UNLIMITED
+    rlimit_as       = UNLIMITED
+    rlimit_cpu      = UNLIMITED
+    rlimit_files    = 100000
+    rlimit_proc     = 100000
 }
+
 EOF;
 
 systemctl reload xinetd
@@ -56,6 +64,13 @@ service ${port}
     port = $port
     user = nobody
     keepalive = yes
+
+    instances       = UNLIMITED
+    per_source      = UNLIMITED
+    rlimit_as       = UNLIMITED
+    rlimit_cpu      = UNLIMITED
+    rlimit_files    = 100000
+    rlimit_proc     = 100000
 }
 EOF
 systemctl reload xinetd
