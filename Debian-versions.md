@@ -14,6 +14,31 @@ apt-get update;
 
 ```
 
+
+```
+#!/bin/bash
+
+set -e
+
+echo "[1/4] Скачиваем и устанавливаем ключи..."
+cd /tmp
+wget -q http://archive.debian.org/debian/pool/main/d/debian-archive-keyring/debian-archive-keyring_2010.08.28+squeeze1_all.deb
+dpkg -i debian-archive-keyring_2010.08.28+squeeze1_all.deb
+
+echo "[2/4] Отключаем проверку срока действия подписей..."
+echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
+
+echo "[3/4] Импортируем устаревшие ключи (на всякий случай)..."
+apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 473041FA || true
+apt-key adv --keyserver keyserver.ubuntu.com --recv-keys B98321F9 || true
+
+echo "[4/4] Обновляем список пакетов..."
+apt-get update
+
+echo "✅ Готово! APT снова работает."
+
+```
+
 # buster (10)
 ```
 apt-get update;
