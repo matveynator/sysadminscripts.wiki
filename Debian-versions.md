@@ -4,8 +4,8 @@ apt-get update;
 apt-get -y --force-yes install lsb-release; 
 cat > /etc/apt/sources.list <<EOF
 #archive
-deb http://archive.debian.org/debian/ `lsb_release -cs` main non-free contrib
-deb-src http://archive.debian.org/debian/ `lsb_release -cs` main non-free contrib
+deb http://archive.debian.org/debian/ `lsb_release -cs` main contrib
+deb-src http://archive.debian.org/debian/ `lsb_release -cs` main contrib
 EOF
 
 #remove previous sources
