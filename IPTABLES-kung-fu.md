@@ -12,3 +12,12 @@ iptables -A PREROUTING  -s АЙПИКЛИЕНТА/32 -d ВНЕШНИЙАЙПИМ
 -A OUTPUT -d 172.16.0.0/12 -o eth0 -j REJECT
 -A OUTPUT -d 192.168.0.0/16 -o eth0 -j REJECT
 ```
+
+```
+*nat
+:PREROUTING ACCEPT [0:0]
+:POSTROUTING ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+-A POSTROUTING -s 10.9.4.0/22 ! -d 10.9.4.0/22 -j MASQUERADE
+COMMIT
+```
