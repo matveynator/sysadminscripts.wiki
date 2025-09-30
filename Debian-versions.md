@@ -2,6 +2,13 @@
 squeeze(6), wheezy (7), jessie (8) = vserver up to jessie
 stretch (9), buster (10) = lxc1 up to buster
 bullseye (11), bookworm (12), trixie (13) = lxc2 up to trixie
+
+---- new version:
+ln -s /var/run /run
+
+ls -lah /var/run
+lrwxrwxrwx 1 root root 4 Sep 30 21:20 /var/run -> /run
+---
 ```
 
 
