@@ -1,4 +1,4 @@
-# squeeze(6), wheezy (7), jessie (8), stretch (9)
+# squeeze(6), wheezy (7), jessie (8), stretch (9), buster (10), bullseye (11)
 ```
 apt-get update;
 apt-get -y --force-yes install lsb-release; 
