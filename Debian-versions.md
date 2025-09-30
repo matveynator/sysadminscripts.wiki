@@ -7,8 +7,6 @@ cat > /etc/apt/sources.list <<EOF
 deb http://archive.debian.org/debian/ `lsb_release -cs` main non-free contrib
 EOF
 
-#remove previous sources
-rm /etc/apt/sources.list.d/*
 apt-get update;
 
 ```
