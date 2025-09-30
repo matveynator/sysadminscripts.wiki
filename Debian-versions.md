@@ -12,7 +12,7 @@ lrwxrwxrwx 1 root root 4 Sep 30 21:20 /var/run -> /run
 ```
 
 
-# squeeze(6), wheezy (7), jessie (8), stretch (9), buster (10), bullseye (11), bookworm (12)
+# squeeze(6), wheezy (7), jessie (8), stretch (9), buster (10), bullseye (11)
 ```
 apt-get update;
 apt-get -y --force-yes install lsb-release; 
@@ -26,7 +26,7 @@ apt-get update;
 ```
 
 
-# trixie (13)
+# bookworm (12), trixie (13)
 ```
 cat > /etc/apt/sources.list <<EOF
 #binary
