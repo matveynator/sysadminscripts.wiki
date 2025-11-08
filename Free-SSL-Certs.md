@@ -7,7 +7,7 @@ curl -L 'https://git.io/JaXBn' > /usr/local/bin/certbot-to-acme.sh; chmod +x  /u
 ```
 curl https://get.acme.sh | sh
 /root/.acme.sh/acme.sh --set-default-ca  --server  letsencrypt
-/root/.acme.sh/acme.sh --register-account -m security@domain.com
+/root/.acme.sh/acme.sh --register-account -m security@zabiyaka.net
 /root/.acme.sh/acme.sh -w /var/www/html --issue -d domain.com -d www.domain.com
 ```
 
