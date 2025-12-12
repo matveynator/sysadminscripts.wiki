@@ -1,7 +1,7 @@
 # xinetd TCP PROXY:
 
 ```
-apt-get install -y xinetd
+apt-get install -y xinetd net-tools
 
 cat > /etc/xinetd.d/8888 <<EOF
 service 8888
@@ -34,7 +34,7 @@ systemctl reload xinetd
 ```
 #!/bin/bash
 apt-get update
-apt-get install -y xinetd
+apt-get install -y xinetd net-tools
 
 echo ""
 echo "Enter destination host or IP:"
