@@ -110,3 +110,79 @@ server {
 	}
 }
 ```
+
+#websocket ready:
+```
+server {
+    listen 80;
+    server_name domain.com www.domain.com;
+
+    location /.well-known/ {
+        root /var/www/html;
+    }
+
+    location / {
+        proxy_pass http://IP;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $server_port;
+
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+
+        proxy_read_timeout 86400;
+        proxy_send_timeout 86400;
+        proxy_connect_timeout 60;
+
+        proxy_buffering off;
+        proxy_request_buffering off;
+
+        proxy_max_temp_file_size 1024m;
+    }
+}
+
+server {
+    listen 443 ssl;
+    server_name domain.com www.domain.com;
+
+    ssl_certificate /root/.acme.sh/domain.com_ecc/fullchain.cer;
+    ssl_certificate_key /root/.acme.sh/domain.com_ecc/domain.com.key;
+
+    client_max_body_size 1G;
+
+    location /.well-known/ {
+        root /var/www/html;
+    }
+
+    location / {
+        proxy_pass https://IP;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $server_port;
+
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+
+        proxy_read_timeout 86400;
+        proxy_send_timeout 86400;
+        proxy_connect_timeout 60;
+
+        proxy_buffering off;
+        proxy_request_buffering off;
+
+        proxy_max_temp_file_size 1024m;
+
+        proxy_ssl_server_name on;
+    }
+}
+```
