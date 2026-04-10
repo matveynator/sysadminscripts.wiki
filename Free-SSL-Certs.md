@@ -111,7 +111,7 @@ server {
 }
 ```
 
-#websocket ready:
+### websocket ready:
 ```
 server {
     listen 80;
