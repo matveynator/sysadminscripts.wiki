@@ -1,254 +1,386 @@
 ```
 #!/usr/bin/env bash
-# Debian 11 (Bullseye) — controlled installation of a fixed 5.10 kernel.
-# CVE-2026-98432; third-party DSI mirror of Freexian ELTS packages.
-# Never runs a distribution upgrade, deletes old kernels or reboots.
+# Debian 11 Bullseye amd64: install and verify Linux 5.10.272-1 (CVE-2026-98432).
+# v5: Automatic install on Debian 11 amd64, without typed confirmation.
+# DSI /key contains multiple public keys; select ONLY pinned primary fingerprint.
+# Verify repo InRelease with that pinned key before APT operations.
+# Third-party DSI mirror; NOT an official Debian security repository.
+# No dist-upgrade, kernel removal, GRUB_DEFAULT change or automatic reboot.
 set -Eeuo pipefail
 umask 077
 
+TARGET_K='5.10.0-47-amd64'
+TARGET_P="linux-image-${TARGET_K}"
+TARGET_V='5.10.272-1'
 MIRROR='https://deb.dsi.tecnico.ulisboa.pt/extended-lts'
 KEY_URL='https://deb.dsi.tecnico.ulisboa.pt/key'
-# DSI archive signing key (verify fingerprint against a second trusted channel).
 KEY_FPR='717FBCC0378D542FFA3C458F8C80932645A3368D'
-TARGET='linux-image-5.10.0-47-amd64'
-TARGET_VERSION='5.10.272-1'
-TARGET_RELEASE='5.10.0-47-amd64'
-KEYRING='/usr/share/keyrings/dsi-bullseye-cve98432.gpg'
-SOURCE='/etc/apt/sources.list.d/zz-temporary-dsi-bullseye-cve98432.list'
-PIN='/etc/apt/preferences.d/zz-temporary-dsi-bullseye-cve98432.pref'
-WORK=''
-CREATED_SOURCE=0
-CREATED_PIN=0
-CREATED_KEY=0
+SOURCE='/etc/apt/sources.list.d/zz-dsi-cve98432-temporary.list'
+KEYRING='/usr/share/keyrings/dsi-cve98432-temporary.gpg'
+PIN='/etc/apt/preferences.d/zz-dsi-cve98432-temporary.pref'
+AUDIT=''
+TEMP_LIST=''
+MADE_SOURCE=0
+MADE_PIN=0
+MADE_KEY=0
 
-say() { printf '\n== %s ==\n' "$*"; }
-die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+msg() { printf '\n== %s ==\n' "$*"; }
+ok()  { printf '[OK] %s\n' "$*"; }
+warn(){ printf '[WARN] %s\n' "$*" >&2; }
+die() { printf '[FAIL] %s\n' "$*" >&2; exit 1; }
 cleanup() {
-  # Keep the third-party repository disabled outside the installation window.
-  (( CREATED_SOURCE == 0 )) || rm -f -- "$SOURCE"
-  (( CREATED_PIN == 0 )) || rm -f -- "$PIN"
-  (( CREATED_KEY == 0 )) || rm -f -- "$KEYRING"
-  if [[ -n "$WORK" && -d "$WORK" ]]; then
-    printf '\nAudit directory retained: %s\n' "$WORK"
-  fi
+  (( MADE_SOURCE == 0 )) || rm -f -- "$SOURCE"
+  (( MADE_PIN == 0 )) || rm -f -- "$PIN"
+  (( MADE_KEY == 0 )) || rm -f -- "$KEYRING"
+  [[ -z "$TEMP_LIST" ]] || rm -f -- "$TEMP_LIST"
+  [[ -z "$AUDIT" ]] || printf '\nAudit directory: %s\n' "$AUDIT"
 }
 trap cleanup EXIT
 
-mode="${1:---check}"
-case "$mode" in
-  --check|--install) ;;
-  *) echo "Usage: bash $0 [--check | --install]"; exit 2 ;;
+MODE="${1:---install}"
+case "$MODE" in
+  --check|--verify|--install) ;;
+  *) echo "Usage: bash $0 [--check | --verify | --install]" >&2; exit 2 ;;
 esac
 
-[[ "$(id -u)" -eq 0 ]] || die 'Run as root.'
+need() { command -v "$1" >/dev/null 2>&1 || die "Required program absent: $1"; }
+installed_target() {
+  [[ "$(dpkg-query -W -f='${Status} ${Version}' "$TARGET_P" 2>/dev/null || :)" == "install ok installed $TARGET_V" ]]
+}
+
+# Verify a root filesystem support module: either built into kernel or present in initramfs.
+check_fs_support() {
+  local config="$1" module="$2" label="$3"
+  if [[ -r "/boot/config-$TARGET_K" ]] &&
+     grep -Eq "^CONFIG_${config}=y$" "/boot/config-$TARGET_K"; then
+    ok "$label filesystem driver built into kernel"
+  elif grep -Eq "(^|/)${module}\\.ko(\\.[^/]*)?$" "$TEMP_LIST"; then
+    ok "$label filesystem driver present in initramfs"
+  else
+    die "$label filesystem driver not confirmed in initramfs or kernel config. DO NOT REBOOT."
+  fi
+}
+
+verify_boot() {
+  msg 'VERIFY INSTALLED KERNEL AND BOOT READINESS'
+  installed_target || die "$TARGET_P=$TARGET_V not fully installed"
+  local kernel_file="/boot/vmlinuz-$TARGET_K"
+  local initrd="/boot/initrd.img-$TARGET_K"
+  [[ -s "$kernel_file" ]] || die "Missing $kernel_file"
+  [[ -s "$initrd" ]] || die "Missing $initrd"
+  [[ -d "/lib/modules/$TARGET_K" ]] || die "Missing /lib/modules/$TARGET_K"
+  [[ -s "/boot/config-$TARGET_K" ]] || die "Missing /boot/config-$TARGET_K"
+  ok "Kernel image, initramfs, config and module directory exist"
+  need lsinitramfs
+  TEMP_LIST="$(mktemp /tmp/cve98432-initrd.XXXXXXXX)"
+  lsinitramfs "$initrd" > "$TEMP_LIST" || die 'Cannot read initramfs contents. DO NOT REBOOT.'
+  [[ -s "$TEMP_LIST" ]] || die 'Initramfs appears empty.'
+  ok 'Initramfs is readable'
+
+  local root_src root_type chain root_fs
+  root_src="$(findmnt -n -o SOURCE / || :)"
+  root_fs="$(findmnt -n -o FSTYPE / || :)"
+  [[ -n "$root_src" && -n "$root_fs" ]] || die 'Unable to identify root filesystem'
+  chain="$(lsblk -n -r -s -o TYPE "$root_src" 2>/dev/null || :)"
+  printf 'Root: %s (%s)\nDevice chain types:\n%s\n' "$root_src" "$root_fs" "$chain"
+
+  case "$root_fs" in
+    ext4) check_fs_support EXT4_FS ext4 ext4 ;;
+    xfs) check_fs_support XFS_FS xfs XFS ;;
+    btrfs) check_fs_support BTRFS_FS btrfs Btrfs ;;
+    *) die "Unsupported root filesystem $root_fs: boot compatibility requires manual review. DO NOT REBOOT." ;;
+  esac
+
+  if grep -Eq '^lvm$' <<< "$chain"; then
+    if grep -Eq '(^|/)(lvm|lvm.static)$' "$TEMP_LIST"; then
+      ok 'LVM command included in initramfs'
+    else
+      die 'Root uses LVM / device mapper, but lvm binary is absent from initramfs. DO NOT REBOOT.'
+    fi
+    if grep -Eq '^CONFIG_BLK_DEV_DM=y$' "/boot/config-$TARGET_K" ||
+       grep -Eq '(^|/)dm-mod\.ko(\.[^/]*)?$' "$TEMP_LIST"; then
+      ok 'Device mapper driver present / built in'
+    else
+      die 'Device mapper kernel driver not confirmed. DO NOT REBOOT.'
+    fi
+  fi
+  if [[ "$root_src" == /dev/mapper/* ]] && [[ -z "$chain" ]]; then
+    die 'Mapped root storage device could not be resolved by lsblk. DO NOT REBOOT.'
+  fi
+  if grep -Eq '^raid[0-9]*$|^md$' <<< "$chain"; then
+    if grep -Eq '(^|/)mdadm$|(^|/)mdadm\.conf$' "$TEMP_LIST"; then
+      ok 'RAID/mdadm support present in initramfs'
+    else
+      die 'Root is on MD RAID but initramfs has no identifiable mdadm support. DO NOT REBOOT.'
+    fi
+  fi
+  if grep -Eq '^crypt$' <<< "$chain"; then
+    if grep -Eq '(^|/)(cryptsetup|cryptroot)$|(^|/)cryptroot/' "$TEMP_LIST"; then
+      ok 'LUKS/cryptroot utilities present in initramfs'
+    else
+      die 'Root uses encryption but cryptroot/cryptsetup not found in initramfs. DO NOT REBOOT.'
+    fi
+  fi
+  if [[ -r /proc/mdstat ]] && grep -Eq '\[[U_]*_[U_]*\]' /proc/mdstat; then
+    cat /proc/mdstat
+    die 'Degraded MD RAID array detected. Investigate before reboot.'
+  fi
+  if [[ -s /etc/crypttab ]] && grep -Eq '^[[:space:]]*[^#[:space:]]' /etc/crypttab; then
+    warn '/etc/crypttab has entries: check encrypted volumes after boot (even if not root)'
+  fi
+  rm -f -- "$TEMP_LIST"; TEMP_LIST=''
+
+  [[ -s /boot/grub/grub.cfg ]] || die '/boot/grub/grub.cfg missing or empty. DO NOT REBOOT.'
+  local grub_def first_entry first_kernel first_initrd env_entries
+  grub_def="$(grep -hE '^[[:space:]]*GRUB_DEFAULT=' /etc/default/grub /etc/default/grub.d/*.cfg 2>/dev/null | tail -n1 | sed 's/^[^=]*=//' | tr -d '\047\042[:space:]' || :)"
+  [[ -n "$grub_def" ]] || grub_def=0
+  printf 'GRUB_DEFAULT (from config): %s\n' "$grub_def"
+  [[ "$grub_def" == 0 ]] || die 'GRUB_DEFAULT is not 0; cannot confirm that first menu entry boots. DO NOT REBOOT.'
+  first_entry="$(awk '/^(menuentry|submenu) / {print; exit}' /boot/grub/grub.cfg)"
+  [[ "$first_entry" == menuentry* ]] || die 'First GRUB entry is not a kernel entry. DO NOT REBOOT.'
+  first_kernel="$(awk '
+    /^menuentry / && !in_first {in_first=1; next}
+    in_first && /^}/ {exit}
+    in_first && /^[[:space:]]*linux(efi)?[[:space:]]/ {print $2; exit}
+  ' /boot/grub/grub.cfg)"
+  first_initrd="$(awk '
+    /^menuentry / && !in_first {in_first=1; next}
+    in_first && /^}/ {exit}
+    in_first && /^[[:space:]]*initrd(efi)?[[:space:]]/ {print $2; exit}
+  ' /boot/grub/grub.cfg)"
+  printf 'First entry: %s\n' "$first_entry"
+  printf 'First Linux: %s\nFirst initrd: %s\n' "$first_kernel" "$first_initrd"
+  [[ "$first_kernel" == *"vmlinuz-$TARGET_K" ]] || die 'First GRUB entry does not boot target kernel. DO NOT REBOOT.'
+  [[ "$first_initrd" == *"initrd.img-$TARGET_K"* ]] || die 'First GRUB entry lacks target initramfs. DO NOT REBOOT.'
+  ok 'GRUB_DEFAULT=0 selects first menu entry, which uses requested kernel and initramfs'
+
+  if command -v grub-editenv >/dev/null 2>&1; then
+    env_entries="$(grub-editenv list 2>/dev/null || :)"
+    if grep -Eq '^next_entry=' <<< "$env_entries"; then
+      die 'GRUB has a pending grub-reboot next_entry override. DO NOT REBOOT until reviewed.'
+    fi
+  fi
+  local fallback=0 old rel
+  for old in /boot/vmlinuz-5.10.0-*-amd64; do
+    [[ -s "$old" ]] || continue
+    rel="${old#/boot/vmlinuz-}"
+    [[ "$rel" == "$TARGET_K" ]] && continue
+    if grep -Fq "vmlinuz-$rel" /boot/grub/grub.cfg &&
+       [[ "$(dpkg-query -W -f='${Status}' "linux-image-$rel" 2>/dev/null || :)" == 'install ok installed' ]]; then
+      printf 'Fallback: %s\n' "$rel"
+      fallback=1
+      break
+    fi
+  done
+  (( fallback == 1 )) || die 'No other installed kernel with GRUB menu entry confirmed. DO NOT REBOOT.'
+  ok 'Older kernel available for GRUB fallback'
+
+  if [[ -d /sys/firmware/efi ]]; then
+    need mokutil
+    local sb
+    sb="$(mokutil --sb-state 2>&1 || :)"
+    printf 'Secure Boot: %s\n' "$sb"
+    grep -qi 'SecureBoot disabled' <<< "$sb" || die 'Secure Boot enabled/unknown: boot trust not validated. DO NOT REBOOT.'
+  fi
+  if command -v dkms >/dev/null 2>&1 && [[ -n "$(dkms status 2>/dev/null || :)" ]]; then
+    dkms status
+    warn 'DKMS modules detected: verify rebuild for the target kernel before reboot.'
+  fi
+  echo "Running kernel: $(uname -r)"
+  if [[ "$(uname -r)" == "$TARGET_K" ]]; then
+    ok 'Target kernel is already running (CVE-fixed version installed)'
+  else
+    warn "Target kernel is installed and selected in GRUB, but $(uname -r) is still running"
+  fi
+  warn 'Checks cannot prove firmware boots this GRUB instance or guarantee remote network availability.'
+  warn 'For remote storage hosts, confirm out-of-band console, root device, RAID health, and maintenance window before reboot.'
+  msg 'BOOT READINESS CHECKS PASSED (NO AUTOMATIC REBOOT)'
+}
+
+need dpkg-query; need findmnt; need lsblk; need awk; need grep
+[[ "$(id -u)" == 0 ]] || die 'Run as root.'
 [[ -r /etc/os-release ]] || die 'Missing /etc/os-release.'
 # shellcheck disable=SC1091
 . /etc/os-release
-[[ "${ID:-}" == debian && "${VERSION_ID:-}" == 11 ]] || die 'Only Debian 11 (Bullseye) is supported.'
+[[ "${ID:-}" == debian && "${VERSION_ID:-}" == 11 ]] || die 'Only Debian 11 is supported.'
 [[ "$(dpkg --print-architecture)" == amd64 ]] || die 'Only amd64 is supported.'
-if command -v systemd-detect-virt >/dev/null 2>&1; then
-  if systemd-detect-virt --container --quiet 2>/dev/null; then
-    die 'Detected a container: upgrade the HOST kernel, not the container.'
-  fi
+if command -v systemd-detect-virt >/dev/null 2>&1 &&
+   systemd-detect-virt --container --quiet 2>/dev/null; then
+  die 'Detected container: install kernel on the physical LXC host instead.'
 fi
 
-say 'SYSTEM'
-echo "OS: ${PRETTY_NAME:-Debian 11}"
-echo "Running: $(uname -r)"
-echo "Target: $TARGET / $TARGET_VERSION"
-echo 'Installed kernels:'
-dpkg-query -W -f='${db:Status-Abbrev} ${Package} ${Version}\n' 'linux-image*' 2>/dev/null \
-  | awk '$1=="ii" {print}' || true
-printf 'Target installed: '
-if [[ "$(dpkg-query -W -f='${Status} ${Version}' "$TARGET" 2>/dev/null || :)" == "install ok installed $TARGET_VERSION" ]]; then
-  echo 'YES'
-else
-  echo 'NO'
-fi
-if [[ "$(uname -r)" == "$TARGET_RELEASE" ]]; then
-  say 'ALREADY RUNNING TARGET KERNEL'
-  echo 'No installation is needed. Verify the CVE status in your audit tool.'
+msg 'SYSTEM'
+printf 'OS: %s\nRunning: %s\nTarget: %s=%s\n' "${PRETTY_NAME:-Debian 11}" "$(uname -r)" "$TARGET_P" "$TARGET_V"
+printf 'Installed kernels:\n'
+dpkg-query -W -f='${db:Status-Abbrev} ${Package} ${Version}\n' 'linux-image*' 2>/dev/null | grep '^ii ' || :
+if installed_target; then
+  ok 'Target kernel package is already installed; no APT repository changes needed.'
+  verify_boot
   exit 0
 fi
-[[ "$mode" == --install ]] || {
-  echo
-  echo "Read-only check complete. To prepare/install: bash $0 --install"
+
+if [[ "$MODE" == --verify ]]; then
+  die 'Target kernel not yet installed; use --install.'
+fi
+if [[ "$MODE" == --check ]]; then
+  echo 'Target kernel not installed. Read-only check complete. Use --install to prepare installation.'
   exit 0
-}
+fi
 
-# Do not silently install the wrong flavour on an unusual/custom kernel.
-[[ "$(uname -r)" =~ ^5\.10\.0-[0-9]+-amd64$ ]] || \
-  die 'Unexpected running kernel flavour; manual kernel/boot review required.'
-for cmd in gpg dpkg-query dpkg apt-get apt-cache awk grep df findmnt \
-           update-initramfs update-grub mktemp; do
-  command -v "$cmd" >/dev/null 2>&1 || die "Missing required command: $cmd"
-done
-command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 || \
-  die 'Install curl or wget using trusted existing sources first.'
-[[ -t 0 ]] || die 'Interactive terminal required for safety confirmation.'
-[[ ! -e "$SOURCE" && ! -e "$KEYRING" && ! -e "$PIN" ]] || \
-  die 'Temporary repository files already exist. Check them manually first.'
-
+# New installation only: thorough preflight and controlled third-party APT access.
+msg 'PREINSTALL SAFETY CHECKS'
+[[ "$(uname -r)" =~ ^5\.10\.0-[0-9]+-amd64$ ]] || die 'Running kernel is not standard Debian 11 amd64 5.10: manual review required.'
+for p in gpg gpgv apt-get apt-cache update-initramfs update-grub mktemp mountpoint df stat lsinitramfs; do need "$p"; done
+command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 || die 'curl or wget required'
+[[ -d /boot/grub && -s /boot/grub/grub.cfg ]] || die 'Existing GRUB configuration not found; manual review required'
 if [[ -d /sys/firmware/efi ]]; then
-  command -v mokutil >/dev/null 2>&1 || \
-    die 'UEFI detected but mokutil missing; Secure Boot status is unknown.'
-  mokutil --sb-state || die 'Cannot read Secure Boot state.'
-  mokutil --sb-state | grep -qi 'SecureBoot disabled' || \
-    die 'Secure Boot enabled or unknown. Kernel signing trust must be checked manually.'
+  need mokutil
+  mokutil --sb-state | grep -qi 'SecureBoot disabled' || die 'Secure Boot enabled/unknown: refusal to install an unverified kernel trust chain'
 fi
-
-# Block nonstandard DKMS environments: kernel replacement may break vital modules.
-if dpkg-query -W -f='${Status}' dkms 2>/dev/null | grep -qx 'install ok installed'; then
-  if command -v dkms >/dev/null 2>&1 && [[ -n "$(dkms status 2>/dev/null)" ]]; then
-    dkms status
-    die 'DKMS modules detected. Check and install matching headers/modules manually.'
-  fi
+if command -v dkms >/dev/null 2>&1 && [[ -n "$(dkms status 2>/dev/null || :)" ]]; then
+  dkms status
+  warn 'DKMS modules present: installation may proceed, but verify modules before reboot'
 fi
-
-# A separately mounted /boot must not be silently left unmounted.
 for path in /boot /boot/efi; do
   if [[ -f /etc/fstab ]] && awk -v p="$path" '$1 !~ /^#/ && $2==p {found=1} END {exit !found}' /etc/fstab; then
-    mountpoint -q "$path" || die "$path is in /etc/fstab but not mounted."
+    mountpoint -q "$path" || die "$path listed in fstab but not mounted"
   fi
 done
-[[ -d /boot/grub && -f /boot/grub/grub.cfg ]] || \
-  die 'GRUB configuration not found; bootloader requires manual review.'
-# Older running kernel may already have been removed; require at least one
-# *installed* fallback kernel with a GRUB entry instead of failing blindly.
-fallback_found=0
-for old_kernel in /boot/vmlinuz-5.10.0-*-amd64; do
-  [[ -s "$old_kernel" ]] || continue
-  old_release="${old_kernel#/boot/vmlinuz-}"
-  if grep -Fq "vmlinuz-$old_release" /boot/grub/grub.cfg; then
-    fallback_found=1
-    break
-  fi
-done
-(( fallback_found == 1 )) || \
-  die 'No bootable fallback 5.10 kernel entry found in /boot/grub/grub.cfg.'
-if [[ ! -s "/boot/vmlinuz-$(uname -r)" ]]; then
-  echo "WARNING: Running kernel image is no longer in /boot; fallback is $old_release."
-fi
-[[ -n "$(findmnt -n -o SOURCE /)" ]] || die 'Cannot identify root mount.'
-
-free_boot_kb="$(df -Pk /boot | awk 'END{print $4}')"
-free_root_kb="$(df -Pk / | awk 'END{print $4}')"
-[[ "$free_boot_kb" =~ ^[0-9]+$ && "$free_root_kb" =~ ^[0-9]+$ ]] || \
-  die 'Cannot determine filesystem free space.'
-if [[ "$(stat -c '%d' /)" == "$(stat -c '%d' /boot)" ]]; then
-  (( free_root_kb >= 650000 )) || die 'Less than ~650 MB available on root+/boot filesystem.'
-else
-  (( free_boot_kb >= 180000 )) || die 'Less than ~180 MB available in /boot.'
-  (( free_root_kb >= 450000 )) || die 'Less than ~450 MB available on /.'
-fi
-
 broken="$(dpkg --audit 2>&1 || :)"
-[[ -z "$broken" ]] || die "dpkg has incomplete packages; repair them first:\n$broken"
+[[ -z "$broken" ]] || die "dpkg has unfinished packages:\n$broken"
+free_boot="$(df -Pk /boot | awk 'END{print $4}')"
+free_root="$(df -Pk / | awk 'END{print $4}')"
+[[ "$free_boot" =~ ^[0-9]+$ && "$free_root" =~ ^[0-9]+$ ]] || die 'Could not measure free space'
+if [[ "$(stat -c %d /boot)" == "$(stat -c %d /)" ]]; then
+  (( free_root > 650000 )) || die 'Insufficient root+/boot free space (need at least ~650 MB)'
+else
+  (( free_boot > 180000 && free_root > 450000 )) || die 'Insufficient space on /boot or /'
+fi
+old_fallback=0
+for f in /boot/vmlinuz-5.10.0-*-amd64; do
+  [[ -s "$f" ]] || continue
+  if grep -Fq "vmlinuz-${f#/boot/vmlinuz-}" /boot/grub/grub.cfg; then old_fallback=1; break; fi
+done
+(( old_fallback == 1 )) || die 'No bootable existing 5.10 kernel found in GRUB config'
 
-say 'BACKUP / AUDIT'
-WORK="$(mktemp -d /root/deb11-cve98432.XXXXXXXX)"
-cp -a /etc/apt "$WORK/apt-before"
-cp -a /etc/default/grub "$WORK/grub-default-before"
-cp -a /boot/grub/grub.cfg "$WORK/grub.cfg-before"
-if [[ -d /etc/initramfs-tools ]]; then cp -a /etc/initramfs-tools "$WORK/initramfs-before"; fi
-if [[ -d /etc/mdadm ]]; then cp -a /etc/mdadm "$WORK/mdadm-before"; fi
-uname -a > "$WORK/uname-before.txt"
-mount > "$WORK/mounts-before.txt"
-dpkg-query -W > "$WORK/packages-before.txt"
-echo "Backup: $WORK (does not contain a full disk image)"
+msg 'SAVE CONFIGURATION / AUDIT'
+AUDIT="$(mktemp -d /root/deb11-kernel-cve98432.XXXXXXXX)"
+cp -a /etc/apt "$AUDIT/apt-before" # root-only audit may contain APT credentials
+cp -a /etc/default/grub "$AUDIT/grub-default-before"
+cp -a /boot/grub/grub.cfg "$AUDIT/grub.cfg-before"
+[[ ! -d /etc/initramfs-tools ]] || cp -a /etc/initramfs-tools "$AUDIT/initramfs-before"
+[[ ! -d /etc/mdadm ]] || cp -a /etc/mdadm "$AUDIT/mdadm-before"
+uname -a > "$AUDIT/kernel-before.txt"
+findmnt -R > "$AUDIT/mounts-before.txt" || :
+lsblk -f > "$AUDIT/blockdevices-before.txt" || :
+cat /proc/mdstat > "$AUDIT/mdstat-before.txt" 2>/dev/null || :
+dpkg-query -W > "$AUDIT/packages-before.txt"
+echo "Audit: $AUDIT (not a full data/RAID backup)"
 
-say 'VERIFY DSI ARCHIVE KEY'
-mkdir -m 700 "$WORK/gnupg"
+msg 'VERIFY ARCHIVE KEY FINGERPRINT'
+mkdir -m 700 "$AUDIT/gnupg"
 if command -v curl >/dev/null 2>&1; then
   curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
-       --connect-timeout 15 --max-time 90 "$KEY_URL" -o "$WORK/key.asc" || \
-       die 'Key download failed.'
+       --connect-timeout 15 --max-time 90 "$KEY_URL" -o "$AUDIT/key.asc" || die 'Key download failed'
 else
-  wget --https-only --timeout=30 -O "$WORK/key.asc" "$KEY_URL" || \
-       die 'Key download failed.'
+  wget --https-only --timeout=30 -O "$AUDIT/key.asc" "$KEY_URL" || die 'Key download failed'
 fi
-export GNUPGHOME="$WORK/gnupg"
-gpg --batch --quiet --no-default-keyring --keyring "$WORK/imported.gpg" \
-    --import "$WORK/key.asc" || die 'Cannot import repository public key.'
-gpg --batch --no-default-keyring --keyring "$WORK/imported.gpg" \
-    --fingerprint --with-colons \
-  | awk -F: '$1=="fpr"{print $10}' > "$WORK/fingerprints.txt"
-grep -Fxq "$KEY_FPR" "$WORK/fingerprints.txt" || \
-  die "Expected DSI fingerprint not found: $KEY_FPR"
-echo "Verified pinned fingerprint: $KEY_FPR"
-gpg --batch --quiet --no-default-keyring --keyring "$WORK/imported.gpg" \
-    --export "$KEY_FPR" > "$WORK/verified-key.gpg"
-[[ -s "$WORK/verified-key.gpg" ]] || die 'GPG key export failed.'
-install -m 0644 "$WORK/verified-key.gpg" "$KEYRING"
-CREATED_KEY=1
+export GNUPGHOME="$AUDIT/gnupg"
+gpg --batch --quiet --no-default-keyring --keyring "$AUDIT/import.gpg" --import "$AUDIT/key.asc" || die 'Cannot import DSI key'
+# The /key URL currently publishes MULTIPLE primary OpenPGP keys.
+# Treat the expected, independently pinned fingerprint as an allow-list.
+mapfile -t downloaded_fprs < <(gpg --batch --no-default-keyring --keyring "$AUDIT/import.gpg" --with-colons --fingerprint | awk -F: '$1=="pub"{want=1;next} $1=="fpr"&&want{print $10;want=0}')
+printf 'Primary fingerprints in downloaded key bundle:\n'
+printf '  %s\n' "${downloaded_fprs[@]}"
+printf '%s\n' "${downloaded_fprs[@]}" | grep -Fxq "$KEY_FPR" || die 'Pinned DSI signing fingerprint absent from the downloaded key bundle; refusing to trust an unknown key'
+# Export *only* the pinned key; never add every downloaded key to APT.
+gpg --batch --quiet --no-default-keyring --keyring "$AUDIT/import.gpg" --export "$KEY_FPR" > "$AUDIT/key.gpg"
+[[ -s "$AUDIT/key.gpg" ]] || die 'Pinned key export failed'
+mapfile -t exported_fprs < <(gpg --batch --show-keys --with-colons "$AUDIT/key.gpg" 2>/dev/null | awk -F: '$1=="pub"{want=1;next} $1=="fpr"&&want{print $10;want=0}')
+[[ "${#exported_fprs[@]}" -eq 1 && "${exported_fprs[0]}" == "$KEY_FPR" ]] || die 'Exported keyring does not contain exactly the pinned key'
+ok "Selected exactly one trusted DSI archive key: $KEY_FPR"
 
-# Keep trust limited to this source; never use trusted=yes / AllowUnauthenticated.
-cat > "$SOURCE" <<EOF
-# Temporary, removed automatically on exit.
-deb [arch=amd64 signed-by=$KEYRING] $MIRROR bullseye-lts main
-EOF
-CREATED_SOURCE=1
+msg 'VERIFY SIGNED REPOSITORY INDEX USING PINNED KEY'
+INRELEASE_URL="$MIRROR/dists/bullseye-lts/InRelease"
+if command -v curl >/dev/null 2>&1; then
+  curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+       --connect-timeout 15 --max-time 90 "$INRELEASE_URL" -o "$AUDIT/InRelease" || die 'Failed to download InRelease; no APT changes made'
+else
+  wget --https-only --timeout=30 -O "$AUDIT/InRelease" "$INRELEASE_URL" || die 'Failed to download InRelease; no APT changes made'
+fi
+[[ -s "$AUDIT/InRelease" ]] || die 'Downloaded InRelease empty'
+gpgv --keyring "$AUDIT/key.gpg" "$AUDIT/InRelease" || die 'InRelease is NOT signed by pinned DSI key. Do not import another key without independent verification.'
+grep -Eq '^Suite: bullseye-lts$|^Codename: bullseye-lts$' "$AUDIT/InRelease" || die 'Signed InRelease does not declare expected bullseye-lts suite/codename'
+ok 'bullseye-lts InRelease cryptographically verified with pinned DSI key'
+
+# Detect any existing references to this URL; never create duplicate Signed-By lines.
+# Debian deb822 .sources syntax is rejected for manual review instead of silently edited.
+mapfile -t dsi_refs < <(grep -RIlF "$MIRROR" /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null || :)
+if (( ${#dsi_refs[@]} == 0 )); then
+  [[ ! -e "$SOURCE" && ! -e "$PIN" && ! -e "$KEYRING" ]] || die 'Previous temporary DSI configuration already exists'
+  install -m 0644 "$AUDIT/key.gpg" "$KEYRING"
+  MADE_KEY=1
+  printf 'deb [arch=amd64 signed-by=%s] %s bullseye-lts main\n' "$KEYRING" "$MIRROR" > "$SOURCE"
+  MADE_SOURCE=1
+  ok 'Added temporary scoped DSI source'
+elif (( ${#dsi_refs[@]} == 1 )); then
+  existing_file="${dsi_refs[0]}"
+  [[ "$existing_file" != *.sources ]] || die 'DSI appears in a .sources file; review existing deb822 Signed-By configuration manually'
+  mapfile -t dsi_lines < <(grep -E "^[[:space:]]*deb[[:space:]]" "$existing_file" | grep -F "$MIRROR" | grep -F 'bullseye-lts' || :)
+  [[ "${#dsi_lines[@]}" -eq 1 ]] || die 'Existing DSI source is disabled, duplicated or uses an unexpected suite; review manually'
+  signedby="$(sed -nE 's/.*signed-by=([^] ]+).*/\1/p' <<< "${dsi_lines[0]}")"
+  [[ "$signedby" == /* && -r "$signedby" ]] || die 'Existing DSI source lacks readable, scoped Signed-By keyring'
+  mapfile -t existing_fprs < <(gpg --batch --show-keys --with-colons "$signedby" 2>/dev/null | awk -F: '$1=="pub"{want=1;next} $1=="fpr"&&want{print $10;want=0}')
+  printf '%s\n' "${existing_fprs[@]}" | grep -Fxq "$KEY_FPR" || die 'Existing DSI source keyring does not contain the pinned DSI key'
+  if (( ${#existing_fprs[@]} > 1 )); then
+    warn "Existing $signedby trusts additional keys; InRelease was separately verified with ONLY pinned key. Review existing trust configuration."
+  fi
+  ok "Reusing existing DSI source and keyring: $signedby"
+else
+  die 'DSI mirror is referenced in multiple APT source files. Remove duplicate sources manually first.'
+fi
+[[ ! -e "$PIN" ]] || die "Unexpected existing APT pin: $PIN"
 cat > "$PIN" <<'EOF'
-# Avoid automatic upgrades of unrelated packages from the third-party mirror.
+# Limit third-party repo preference; exact version installation is still explicit.
 Package: *
-Pin: release o=DSI,n=bullseye-lts
+Pin: origin deb.dsi.tecnico.ulisboa.pt
 Pin-Priority: 1
 EOF
-CREATED_PIN=1
+MADE_PIN=1
 
-say 'UPDATE AUTHENTICATED APT INDEXES'
-apt-get update -o APT::Update::Error-Mode=any || \
-  die 'APT index update failed; no packages installed (fix sources first).'
+msg 'AUTHENTICATED APT UPDATE'
+apt-get update || die 'APT update failed, no kernel package installed'
+apt-cache policy "$TARGET_P" | tee "$AUDIT/target-policy.txt"
+apt-cache madison "$TARGET_P" | tee "$AUDIT/madison.txt"
+awk -F '|' -v v="$TARGET_V" -v host='deb.dsi.tecnico.ulisboa.pt' '
+  {gsub(/^[ \t]+|[ \t]+$/, "", $2); if($2==v && index($3,host)>0) hit=1}
+  END {exit !hit}
+' "$AUDIT/madison.txt" || die 'Exact target package/version was not found in authenticated DSI APT indexes'
 
-# Select EXACT version from the verified third-party mirror, not an unrelated repo.
-apt-cache madison "$TARGET" | tee "$WORK/apt-madison.txt"
-awk -F '|' -v want="$TARGET_VERSION" -v host='deb.dsi.tecnico.ulisboa.pt' \
-  '{gsub(/^[ \t]+|[ \t]+$/, "", $2); if ($2==want) {if (index($3,host)>0) found=1; else other=1}} END {exit !(found && !other)}' \
-  "$WORK/apt-madison.txt" || \
-  die "Exact kernel $TARGET_VERSION is not indexed from DSI. Refusing installation."
-apt-cache policy "$TARGET" | tee "$WORK/apt-policy.txt"
-
-say 'SIMULATE EXACT INSTALLATION'
-apt-get -s --no-install-recommends install "$TARGET=$TARGET_VERSION" \
-  | tee "$WORK/simulation.txt" || die 'APT simulation failed.'
-if grep -Eq '^(Remv|Purg) ' "$WORK/simulation.txt"; then
-  die 'APT simulation would REMOVE packages. Refusing installation.'
+msg 'APT INSTALLATION SIMULATION'
+apt-get -s --no-install-recommends install "$TARGET_P=$TARGET_V" | tee "$AUDIT/simulation.txt" || die 'APT simulation failed'
+if grep -Eq '^(Remv|Purg) ' "$AUDIT/simulation.txt"; then
+  die 'APT would remove packages; installation refused'
 fi
-# This conservative policy intentionally refuses dependency upgrades outside linux-*.
-if awk '$1=="Inst" && $2 !~ /^linux-/ {bad=1; print "Unexpected package change:",$0} END{exit !bad}' \
-       "$WORK/simulation.txt"; then
-  die 'APT simulation modifies non-kernel packages; review manually.'
+if awk '$1=="Inst" && $2 !~ /^linux-/ {print "Unexpected install/update: " $0; bad=1} END{exit !bad}' "$AUDIT/simulation.txt"; then
+  die 'APT wants to install/update non-kernel packages; manual review required'
 fi
+printf '\nDebian 11 amd64 verified; installing selected kernel automatically.\n'
+printf 'No distribution upgrade, no kernel removal, no automatic reboot.\n'
 
-say 'REVIEW BEFORE INSTALLATION'
-echo "Current: $(uname -r)"
-echo "Install: $TARGET=$TARGET_VERSION"
-echo 'No existing kernel package will be explicitly removed.'
-echo 'The third-party source, pin and key will be removed when script exits.'
-echo 'Reboot will NOT be performed.'
-echo "Audit: $WORK"
-read -r -p "Type INSTALL $TARGET_RELEASE to proceed: " confirmation
-[[ "$confirmation" == "INSTALL $TARGET_RELEASE" ]] || die 'Cancelled: no package installation performed.'
+msg 'INSTALL KERNEL'
+DEBIAN_FRONTEND=noninteractive apt-get -y --no-install-recommends --no-remove install "$TARGET_P=$TARGET_V" || die 'APT installation failed; DO NOT REBOOT'
+installed_target || die 'Target package does not show install ok installed'
 
-say 'INSTALL ONLY THE REQUESTED KERNEL'
-apt-get --no-install-recommends --no-remove install "$TARGET=$TARGET_VERSION" || \
-  die 'APT install failed. Do NOT reboot; use the previous kernel and review dpkg/apt logs.'
+msg 'ENSURE INITRAMFS AND UPDATE GRUB'
+if [[ -s "/boot/initrd.img-$TARGET_K" ]]; then
+  update-initramfs -u -k "$TARGET_K" || die 'Initramfs update failed; DO NOT REBOOT'
+else
+  update-initramfs -c -k "$TARGET_K" || die 'Initramfs creation failed; DO NOT REBOOT'
+fi
+update-grub || die 'GRUB regeneration failed; DO NOT REBOOT'
+verify_boot
+msg 'INSTALLATION COMPLETE — REBOOT MANUALLY ONLY AFTER CONSOLE/RAID CHECK'
+echo "After planned reboot: uname -r (expected $TARGET_K); systemctl --failed; findmnt -R; cat /proc/mdstat"
 
-say 'REBUILD INITRAMFS AND GRUB'
-update-initramfs -u -k "$TARGET_RELEASE" || die 'initramfs rebuild failed: DO NOT REBOOT.'
-update-grub || die 'update-grub failed: DO NOT REBOOT.'
-[[ -s "/boot/vmlinuz-$TARGET_RELEASE" ]] || die 'New vmlinuz missing: DO NOT REBOOT.'
-[[ -s "/boot/initrd.img-$TARGET_RELEASE" ]] || die 'New initrd missing: DO NOT REBOOT.'
-grep -Fq "vmlinuz-$TARGET_RELEASE" /boot/grub/grub.cfg || \
-  die 'Kernel not found in generated GRUB menu: DO NOT REBOOT.'
-[[ "$(dpkg-query -W -f='${Status} ${Version}' "$TARGET" 2>/dev/null)" == \
-  "install ok installed $TARGET_VERSION" ]] || die 'Package not fully installed.'
-
-say 'INSTALLATION SUCCESSFUL — NO AUTOMATIC REBOOT'
-echo "Installed: $TARGET=$TARGET_VERSION"
-echo "Running now: $(uname -r) (unchanged until reboot)"
-echo "Kernel and initrd exist; GRUB menu has $TARGET_RELEASE."
-echo 'Verify bootloader default, disks/RAID/LUKS, and out-of-band console before reboot.'
-echo 'Keep old kernels until the new one has booted and storage/network are verified.'
-echo 'After a planned reboot: uname -r; test mounts, networking and services.'
 ```
