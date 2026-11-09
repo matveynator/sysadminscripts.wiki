@@ -1,7 +1,7 @@
 ```
 #!/usr/bin/env bash
 # Debian 11 Bullseye amd64: install and verify Linux 5.10.272-1 (CVE-2026-98432).
-# v5: Automatic install on Debian 11 amd64, without typed confirmation.
+# v6: Install/verify/report boot readiness + Debian reboot-required flag (NO AUTO REBOOT).
 # DSI /key contains multiple public keys; select ONLY pinned primary fingerprint.
 # Verify repo InRelease with that pinned key before APT operations.
 # Third-party DSI mirror; NOT an official Debian security repository.
@@ -20,6 +20,8 @@ KEYRING='/usr/share/keyrings/dsi-cve98432-temporary.gpg'
 PIN='/etc/apt/preferences.d/zz-dsi-cve98432-temporary.pref'
 AUDIT=''
 TEMP_LIST=''
+BOOT_READY='NOT CHECKED'
+RAID_RESULT='NOT CHECKED'
 MADE_SOURCE=0
 MADE_PIN=0
 MADE_KEY=0
@@ -29,13 +31,22 @@ ok()  { printf '[OK] %s\n' "$*"; }
 warn(){ printf '[WARN] %s\n' "$*" >&2; }
 die() { printf '[FAIL] %s\n' "$*" >&2; exit 1; }
 cleanup() {
-  (( MADE_SOURCE == 0 )) || rm -f -- "$SOURCE"
-  (( MADE_PIN == 0 )) || rm -f -- "$PIN"
-  (( MADE_KEY == 0 )) || rm -f -- "$KEYRING"
-  [[ -z "$TEMP_LIST" ]] || rm -f -- "$TEMP_LIST"
+  (( MADE_SOURCE == 0 )) || rm -f -- "$SOURCE" || :
+  (( MADE_PIN == 0 )) || rm -f -- "$PIN" || :
+  (( MADE_KEY == 0 )) || rm -f -- "$KEYRING" || :
+  [[ -z "$TEMP_LIST" ]] || rm -f -- "$TEMP_LIST" || :
   [[ -z "$AUDIT" ]] || printf '\nAudit directory: %s\n' "$AUDIT"
 }
-trap cleanup EXIT
+
+# The EXIT trap only prints a report. It NEVER schedules or performs a reboot.
+finish() {
+  local rc="$1"
+  trap - EXIT
+  cleanup
+  show_report "$rc"
+  exit "$rc"
+}
+trap 'finish $?' EXIT
 
 MODE="${1:---install}"
 case "$MODE" in
@@ -46,6 +57,190 @@ esac
 need() { command -v "$1" >/dev/null 2>&1 || die "Required program absent: $1"; }
 installed_target() {
   [[ "$(dpkg-query -W -f='${Status} ${Version}' "$TARGET_P" 2>/dev/null || :)" == "install ok installed $TARGET_V" ]]
+}
+
+# Stop before creating the standard flag if unattended-upgrades could
+# convert it into an unattended reboot. Does not modify this system policy.
+check_no_auto_reboot() {
+  local setting
+  command -v apt-config >/dev/null 2>&1 || return 0
+  setting="$(apt-config dump 2>/dev/null | awk -F'"' '/^Unattended-Upgrade::Automatic-Reboot[[:space:]]/ {print tolower($2); exit}' || :)"
+  case "$setting" in
+    true|1|yes) die 'Unattended-Upgrade::Automatic-Reboot is enabled. Disable automatic reboot via your production policy first; no kernel/reboot flag changes made.' ;;
+    *) : ;;
+  esac
+}
+
+# /boot or EFI mount must not be accidentally absent; otherwise an update
+# could write files to a shadow directory and later fail to boot.
+check_boot_mounts() {
+  local path
+  for path in /boot /boot/efi; do
+    if [[ -f /etc/fstab ]] && awk -v p="$path" '$1 !~ /^#/ && $2==p {found=1} END {exit !found}' /etc/fstab; then
+      mountpoint -q "$path" || die "$path exists in fstab but is NOT MOUNTED. DO NOT REBOOT."
+    fi
+  done
+}
+
+# Standard Debian Policy reboot signal (only when fixed target is installed
+# but not running). --check and --verify are read-only.
+mark_reboot_required() {
+  check_no_auto_reboot
+  installed_target || return 0
+  [[ "$(uname -r)" == "$TARGET_K" ]] && return 0
+  mkdir -p /run
+  touch /run/reboot-required
+  if ! { [[ -r /run/reboot-required.pkgs ]] && grep -Fxq "$TARGET_P" /run/reboot-required.pkgs; }; then
+    printf '%s\n' "$TARGET_P" >> /run/reboot-required.pkgs
+  fi
+  ok 'Created/confirmed /run/reboot-required (no reboot will be performed)'
+}
+
+# Running CVE estimate from the *running package*, never the latest package.
+running_cve() {
+  local r="$(uname -r)" p="linux-image-$(uname -r)" v
+  v="$(dpkg-query -W -f='${Status} ${Version}' "$p" 2>/dev/null || :)"
+  [[ "$v" == 'install ok installed '* ]] || { echo 'CHECK MANUALLY (running kernel package not installed)'; return; }
+  v="${v#install ok installed }"
+  if [[ "$r" == "$TARGET_K" && "$v" == "$TARGET_V" ]]; then
+    echo 'FIXED (5.10.272-1 is running)'
+  elif [[ "$v" =~ ^5\.10\.[0-9]+ ]] ; then
+    if dpkg --compare-versions "$v" ge '5.10.272-1'; then
+      echo "FIXED/CHECK VENDOR (running package $v)"
+    else
+      echo "VULNERABLE (running package $v predates 5.10.272-1)"
+    fi
+  else
+    echo 'CHECK MANUALLY (running kernel is custom or package unknown)'
+  fi
+}
+
+show_report() {
+  local exit_rc="$1" run_kernel="$(uname -r)" run_ver installed_label reboot_label flag_label
+  run_ver="$(dpkg-query -W -f='${Version}' "linux-image-$run_kernel" 2>/dev/null || :)"
+  if installed_target; then installed_label="YES: $TARGET_K / $TARGET_V"; else installed_label='NO'; fi
+  if installed_target && [[ "$run_kernel" != "$TARGET_K" ]]; then
+    reboot_label='YES — fixed kernel installed but NOT running'
+  elif installed_target && [[ "$run_kernel" == "$TARGET_K" ]]; then
+    reboot_label='NO — fixed kernel already running'
+  else
+    reboot_label='KERNEL UPDATE NEEDED FIRST'
+  fi
+  if [[ -e /run/reboot-required ]]; then flag_label='PRESENT'; else flag_label='ABSENT'; fi
+  echo
+  echo '============================================================'
+  echo ' DEBIAN 11 / CVE-2026-98432 — FINAL REPORT'
+  echo '============================================================'
+  printf 'Running kernel     : %s (package %s)\n' "$run_kernel" "${run_ver:-unknown}"
+  printf 'Running CVE status : %s\n' "$(running_cve)"
+  printf 'Fixed kernel       : %s\n' "$installed_label"
+  printf 'Reboot needed      : %s\n' "$reboot_label"
+  printf 'Reboot flag        : %s (/run/reboot-required)\n' "$flag_label"
+  if installed_target && [[ "$run_kernel" != "$TARGET_K" && "$flag_label" == 'ABSENT' ]]; then
+    echo 'Reboot notice      : REQUIRED by kernel comparison even without a flag'
+  fi
+  printf 'MD RAID            : %s\n' "$RAID_RESULT"
+  printf 'Boot readiness     : %s\n' "$BOOT_READY"
+  local meta_v
+  meta_v="$(dpkg-query -W -f='${Version}' linux-image-amd64 2>/dev/null || :)"
+  if [[ -n "$meta_v" && "$meta_v" != "$TARGET_V" ]]; then
+    printf 'Kernel meta-package: %s (older/different than target; not updated)\n' "$meta_v"
+  fi
+  if (( exit_rc != 0 )); then
+    echo 'RESULT             : FAILED / INCOMPLETE — DO NOT REBOOT ON THIS BASIS'
+  elif [[ "$BOOT_READY" == 'PASS' && "$run_kernel" == "$TARGET_K" ]]; then
+    echo 'RESULT             : FIXED AND RUNNING'
+  elif [[ "$BOOT_READY" == 'PASS' ]]; then
+    echo 'RESULT             : FIXED KERNEL READY; REBOOT ONLY IN MAINTENANCE WINDOW'
+  elif [[ "$MODE" == '--check' ]] && ! installed_target; then
+    echo 'RESULT             : FIXED KERNEL NOT INSTALLED; RUN --install'
+  else
+    echo 'RESULT             : INSPECTION ONLY / NOT BOOT-VERIFIED'
+  fi
+  echo 'Automatic reboot   : DISABLED — NEVER performed by this script'
+  echo '============================================================'
+}
+
+# Stop if ANY live MD RAID array is degraded or resyncing. This is more
+# conservative than checking only a root filesystem's device chain.
+check_md_health() {
+  local m mdstate d
+  msg 'MD RAID HEALTH'
+  if [[ ! -r /proc/mdstat ]]; then
+    RAID_RESULT='UNKNOWN — /proc/mdstat unreadable'
+    die 'Cannot inspect MD RAID health.'
+  fi
+  if ! grep -Eq '^md[^ ]*[[:space:]]*:' /proc/mdstat; then
+    RAID_RESULT='NO ACTIVE MD RAID ARRAYS'
+    ok 'No active md arrays'
+    return 0
+  fi
+  cat /proc/mdstat
+  # [UU] = healthy, [U_] or [_U] = degraded. Also catch [2/1].
+  if grep -Eq '\[[U_]*_[U_]*\]|\[[[:digit:]]+/[[:digit:]]+\]' /proc/mdstat; then
+    # Numeric [2/2] is healthy. Check numeric counts explicitly below.
+    if grep -Eq '\[[U_]*_[U_]*\]' /proc/mdstat ||
+       awk 'match($0, /\[[0-9]+\/[0-9]+\]/) {s=substr($0,RSTART+1,RLENGTH-2); split(s,a,"/"); if(a[1]!=a[2]) bad=1} END{exit !bad}' /proc/mdstat; then
+      RAID_RESULT='DEGRADED / MISSING MEMBER'
+      die 'A degraded MD RAID array was detected. DO NOT REBOOT.'
+    fi
+  fi
+  if grep -Eiq '(resync|recovery|reshape|check =|repair =|recover =)' /proc/mdstat; then
+    RAID_RESULT='BUSY — synchronization/recovery in progress'
+    die 'MD RAID synchronization/recovery in progress. Avoid reboot.'
+  fi
+  if command -v mdadm >/dev/null 2>&1; then
+    while read -r m; do
+      [[ -n "$m" ]] || continue
+      d="$(mdadm --detail "/dev/$m" 2>/dev/null || :)"
+      [[ -n "$d" ]] || { RAID_RESULT="UNKNOWN: mdadm --detail /dev/$m failed"; die 'Could not confirm RAID health'; }
+      mdstate="$(awk -F: '/^[[:space:]]*State[[:space:]]*:/ {print $2; exit}' <<< "$d")"
+      printf 'RAID /dev/%s:%s\n' "$m" "$mdstate"
+      if grep -Eiq 'degrad|fail|recover|resync|reshape|inactive' <<< "$mdstate"; then
+        RAID_RESULT='DEGRADED / NOT QUIESCENT'
+        die "Unhealthy RAID array /dev/$m: $mdstate"
+      fi
+      # For redundant arrays, compare Raid Devices vs Active Devices.
+      local raid_n active_n
+      raid_n="$(awk -F: '/^[[:space:]]*Raid Devices[[:space:]]*:/ {gsub(/ /,"",$2);print $2;exit}' <<< "$d")"
+      active_n="$(awk -F: '/^[[:space:]]*Active Devices[[:space:]]*:/ {gsub(/ /,"",$2);print $2;exit}' <<< "$d")"
+      if [[ "$raid_n" =~ ^[0-9]+$ && "$active_n" =~ ^[0-9]+$ ]] && (( active_n < raid_n )); then
+        RAID_RESULT='DEGRADED / NOT ALL RAID DEVICES ACTIVE'
+        die "MD RAID /dev/$m has $active_n active of $raid_n required devices"
+      fi
+    done < <(awk '/^md[^ ]*[[:space:]]*:/ {print $1}' /proc/mdstat)
+  else
+    warn 'mdadm command absent; checked kernel /proc/mdstat only'
+  fi
+  RAID_RESULT='HEALTHY (active arrays, no degradation detected)'
+  ok "$RAID_RESULT"
+}
+
+# Physical NIC driver presence (warnings only: interface naming/network policy
+# and firmware behaviour cannot be proven without a real reboot).
+check_nic_drivers() {
+  local path nic module missing=0
+  msg 'PHYSICAL NIC DRIVER CHECK'
+  if ! command -v modinfo >/dev/null 2>&1; then
+    warn 'modinfo unavailable; cannot validate network modules'
+    return 0
+  fi
+  for path in /sys/class/net/*; do
+    [[ -e "$path/device" ]] || continue
+    nic="${path##*/}"
+    if [[ ! -e "$path/device/driver/module" ]]; then
+      warn "NIC $nic: driver module not identifiable (possibly built-in)"
+      continue
+    fi
+    module="$(basename "$(readlink -f "$path/device/driver/module")")"
+    if modinfo -k "$TARGET_K" "$module" >/dev/null 2>&1; then
+      ok "NIC $nic: $module is available for $TARGET_K"
+    else
+      warn "NIC $nic: cannot find $module for target kernel"
+      missing=1
+    fi
+  done
+  (( missing == 0 )) || die 'NIC driver missing for target kernel. DO NOT REBOOT.'
 }
 
 # Verify a root filesystem support module: either built into kernel or present in initramfs.
@@ -62,7 +257,9 @@ check_fs_support() {
 }
 
 verify_boot() {
+  BOOT_READY='FAIL / INCOMPLETE'
   msg 'VERIFY INSTALLED KERNEL AND BOOT READINESS'
+  check_md_health
   installed_target || die "$TARGET_P=$TARGET_V not fully installed"
   local kernel_file="/boot/vmlinuz-$TARGET_K"
   local initrd="/boot/initrd.img-$TARGET_K"
@@ -184,8 +381,12 @@ verify_boot() {
   fi
   if command -v dkms >/dev/null 2>&1 && [[ -n "$(dkms status 2>/dev/null || :)" ]]; then
     dkms status
-    warn 'DKMS modules detected: verify rebuild for the target kernel before reboot.'
+    if ! dkms status 2>/dev/null | grep -Fq ", $TARGET_K, "; then
+      die 'DKMS modules exist but none are reported built for target kernel. DO NOT REBOOT.'
+    fi
+    warn 'DKMS modules detected: verify ALL required modules rebuilt for target kernel.'
   fi
+  check_nic_drivers
   echo "Running kernel: $(uname -r)"
   if [[ "$(uname -r)" == "$TARGET_K" ]]; then
     ok 'Target kernel is already running (CVE-fixed version installed)'
@@ -194,6 +395,7 @@ verify_boot() {
   fi
   warn 'Checks cannot prove firmware boots this GRUB instance or guarantee remote network availability.'
   warn 'For remote storage hosts, confirm out-of-band console, root device, RAID health, and maintenance window before reboot.'
+  BOOT_READY='PASS'
   msg 'BOOT READINESS CHECKS PASSED (NO AUTOMATIC REBOOT)'
 }
 
@@ -214,7 +416,11 @@ printf 'OS: %s\nRunning: %s\nTarget: %s=%s\n' "${PRETTY_NAME:-Debian 11}" "$(una
 printf 'Installed kernels:\n'
 dpkg-query -W -f='${db:Status-Abbrev} ${Package} ${Version}\n' 'linux-image*' 2>/dev/null | grep '^ii ' || :
 if installed_target; then
-  ok 'Target kernel package is already installed; no APT repository changes needed.'
+  ok 'Fixed kernel package already installed; no repository changes needed.'
+  if [[ "$MODE" == '--install' ]]; then
+    check_boot_mounts
+    mark_reboot_required
+  fi
   verify_boot
   exit 0
 fi
@@ -223,12 +429,16 @@ if [[ "$MODE" == --verify ]]; then
   die 'Target kernel not yet installed; use --install.'
 fi
 if [[ "$MODE" == --check ]]; then
-  echo 'Target kernel not installed. Read-only check complete. Use --install to prepare installation.'
+  check_md_health
+  echo 'Target kernel not installed. Read-only check complete. Use --install to install CVE fix.'
   exit 0
 fi
 
 # New installation only: thorough preflight and controlled third-party APT access.
 msg 'PREINSTALL SAFETY CHECKS'
+check_no_auto_reboot
+check_md_health
+check_boot_mounts
 [[ "$(uname -r)" =~ ^5\.10\.0-[0-9]+-amd64$ ]] || die 'Running kernel is not standard Debian 11 amd64 5.10: manual review required.'
 for p in gpg gpgv apt-get apt-cache update-initramfs update-grub mktemp mountpoint df stat lsinitramfs; do need "$p"; done
 command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 || die 'curl or wget required'
@@ -369,8 +579,9 @@ printf '\nDebian 11 amd64 verified; installing selected kernel automatically.\n'
 printf 'No distribution upgrade, no kernel removal, no automatic reboot.\n'
 
 msg 'INSTALL KERNEL'
-DEBIAN_FRONTEND=noninteractive apt-get -y --no-install-recommends --no-remove install "$TARGET_P=$TARGET_V" || die 'APT installation failed; DO NOT REBOOT'
+DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l APT_LISTCHANGES_FRONTEND=none apt-get -y --no-install-recommends --no-remove install "$TARGET_P=$TARGET_V" || die 'APT installation failed; DO NOT REBOOT'
 installed_target || die 'Target package does not show install ok installed'
+mark_reboot_required
 
 msg 'ENSURE INITRAMFS AND UPDATE GRUB'
 if [[ -s "/boot/initrd.img-$TARGET_K" ]]; then
