@@ -1,7 +1,8 @@
 ```
 #!/usr/bin/env bash
 # Debian 11 Bullseye amd64: install and verify Linux 5.10.272-1 (CVE-2026-98432).
-# v6: Install/verify/report boot readiness + Debian reboot-required flag (NO AUTO REBOOT).
+# v7: Optional --ignore-raid-errors for kernel operations; RAID remains visibly unsafe.
+# Install/verify/report boot readiness + Debian reboot-required flag (NO AUTO REBOOT).
 # DSI /key contains multiple public keys; select ONLY pinned primary fingerprint.
 # Verify repo InRelease with that pinned key before APT operations.
 # Third-party DSI mirror; NOT an official Debian security repository.
@@ -22,6 +23,8 @@ AUDIT=''
 TEMP_LIST=''
 BOOT_READY='NOT CHECKED'
 RAID_RESULT='NOT CHECKED'
+IGNORE_RAID_ERRORS=0
+RAID_ISSUES=()
 MADE_SOURCE=0
 MADE_PIN=0
 MADE_KEY=0
@@ -48,11 +51,26 @@ finish() {
 }
 trap 'finish $?' EXIT
 
-MODE="${1:---install}"
-case "$MODE" in
-  --check|--verify|--install) ;;
-  *) echo "Usage: bash $0 [--check | --verify | --install]" >&2; exit 2 ;;
-esac
+usage() {
+  echo "Usage: bash $0 [--check | --verify | --install] [--ignore-raid-errors]" >&2
+}
+MODE='--install'
+MODE_SET=0
+for arg in "$@"; do
+  case "$arg" in
+    --check|--verify|--install)
+      (( MODE_SET == 0 )) || { usage; exit 2; }
+      MODE="$arg"
+      MODE_SET=1
+      ;;
+    --ignore-raid-errors) IGNORE_RAID_ERRORS=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage; exit 2 ;;
+  esac
+done
+if (( IGNORE_RAID_ERRORS )); then
+  warn 'RAID safety override is enabled: degraded/busy/unknown arrays will NOT block the kernel operation; this does NOT mean reboot is safe.'
+fi
 
 need() { command -v "$1" >/dev/null 2>&1 || die "Required program absent: $1"; }
 installed_target() {
@@ -140,6 +158,9 @@ show_report() {
     echo 'Reboot notice      : REQUIRED by kernel comparison even without a flag'
   fi
   printf 'MD RAID            : %s\n' "$RAID_RESULT"
+  if (( IGNORE_RAID_ERRORS )); then
+    echo 'RAID override      : ENABLED (--ignore-raid-errors)'
+  fi
   printf 'Boot readiness     : %s\n' "$BOOT_READY"
   local meta_v
   meta_v="$(dpkg-query -W -f='${Version}' linux-image-amd64 2>/dev/null || :)"
@@ -148,6 +169,8 @@ show_report() {
   fi
   if (( exit_rc != 0 )); then
     echo 'RESULT             : FAILED / INCOMPLETE — DO NOT REBOOT ON THIS BASIS'
+  elif (( ${#RAID_ISSUES[@]} > 0 )); then
+    echo 'RESULT             : KERNEL OPERATION FINISHED WITH RAID WARNINGS — REBOOT SAFETY NOT CONFIRMED'
   elif [[ "$BOOT_READY" == 'PASS' && "$run_kernel" == "$TARGET_K" ]]; then
     echo 'RESULT             : FIXED AND RUNNING'
   elif [[ "$BOOT_READY" == 'PASS' ]]; then
@@ -161,14 +184,27 @@ show_report() {
   echo '============================================================'
 }
 
-# Stop if ANY live MD RAID array is degraded or resyncing. This is more
-# conservative than checking only a root filesystem's device chain.
+# RAID health problems are fatal by default. With --ignore-raid-errors they
+# remain visible as warnings, but do not block installation or verification.
+# This option must NOT bypass checks of boot-critical RAID support in initramfs.
+raid_problem() {
+  local reason="$1"
+  RAID_ISSUES+=("$reason")
+  if (( IGNORE_RAID_ERRORS )); then
+    warn "$reason — ignored for kernel operation; DO NOT assume reboot is safe"
+  else
+    die "$reason"
+  fi
+}
+
 check_md_health() {
-  local m mdstate d
+  local m mdstate d raid_n active_n
+  RAID_ISSUES=()
   msg 'MD RAID HEALTH'
   if [[ ! -r /proc/mdstat ]]; then
     RAID_RESULT='UNKNOWN — /proc/mdstat unreadable'
-    die 'Cannot inspect MD RAID health.'
+    raid_problem 'Cannot inspect MD RAID health.'
+    return 0
   fi
   if ! grep -Eq '^md[^ ]*[[:space:]]*:' /proc/mdstat; then
     RAID_RESULT='NO ACTIVE MD RAID ARRAYS'
@@ -176,44 +212,49 @@ check_md_health() {
     return 0
   fi
   cat /proc/mdstat
-  # [UU] = healthy, [U_] or [_U] = degraded. Also catch [2/1].
-  if grep -Eq '\[[U_]*_[U_]*\]|\[[[:digit:]]+/[[:digit:]]+\]' /proc/mdstat; then
-    # Numeric [2/2] is healthy. Check numeric counts explicitly below.
-    if grep -Eq '\[[U_]*_[U_]*\]' /proc/mdstat ||
-       awk 'match($0, /\[[0-9]+\/[0-9]+\]/) {s=substr($0,RSTART+1,RLENGTH-2); split(s,a,"/"); if(a[1]!=a[2]) bad=1} END{exit !bad}' /proc/mdstat; then
-      RAID_RESULT='DEGRADED / MISSING MEMBER'
-      die 'A degraded MD RAID array was detected. DO NOT REBOOT.'
-    fi
+  # [UU] = healthy, [U_] or [_U] = degraded; numeric [2/1] also degraded.
+  if grep -Eq '\[[U_]*_[U_]*\]' /proc/mdstat ||
+     awk 'match($0, /\[[0-9]+\/[0-9]+\]/) {s=substr($0,RSTART+1,RLENGTH-2); split(s,a,"/"); if(a[1]!=a[2]) bad=1} END{exit !bad}' /proc/mdstat; then
+    RAID_RESULT='DEGRADED / MISSING MEMBER'
+    raid_problem 'A degraded MD RAID array was detected.'
   fi
   if grep -Eiq '(resync|recovery|reshape|check =|repair =|recover =)' /proc/mdstat; then
     RAID_RESULT='BUSY — synchronization/recovery in progress'
-    die 'MD RAID synchronization/recovery in progress. Avoid reboot.'
+    raid_problem 'MD RAID synchronization/recovery/check in progress.'
   fi
   if command -v mdadm >/dev/null 2>&1; then
     while read -r m; do
       [[ -n "$m" ]] || continue
       d="$(mdadm --detail "/dev/$m" 2>/dev/null || :)"
-      [[ -n "$d" ]] || { RAID_RESULT="UNKNOWN: mdadm --detail /dev/$m failed"; die 'Could not confirm RAID health'; }
+      if [[ -z "$d" ]]; then
+        RAID_RESULT="UNKNOWN: mdadm --detail /dev/$m failed"
+        raid_problem "Could not confirm MD RAID health for /dev/$m."
+        continue
+      fi
       mdstate="$(awk -F: '/^[[:space:]]*State[[:space:]]*:/ {print $2; exit}' <<< "$d")"
       printf 'RAID /dev/%s:%s\n' "$m" "$mdstate"
       if grep -Eiq 'degrad|fail|recover|resync|reshape|inactive' <<< "$mdstate"; then
         RAID_RESULT='DEGRADED / NOT QUIESCENT'
-        die "Unhealthy RAID array /dev/$m: $mdstate"
+        raid_problem "Unhealthy RAID array /dev/$m: $mdstate"
       fi
       # For redundant arrays, compare Raid Devices vs Active Devices.
-      local raid_n active_n
       raid_n="$(awk -F: '/^[[:space:]]*Raid Devices[[:space:]]*:/ {gsub(/ /,"",$2);print $2;exit}' <<< "$d")"
       active_n="$(awk -F: '/^[[:space:]]*Active Devices[[:space:]]*:/ {gsub(/ /,"",$2);print $2;exit}' <<< "$d")"
       if [[ "$raid_n" =~ ^[0-9]+$ && "$active_n" =~ ^[0-9]+$ ]] && (( active_n < raid_n )); then
         RAID_RESULT='DEGRADED / NOT ALL RAID DEVICES ACTIVE'
-        die "MD RAID /dev/$m has $active_n active of $raid_n required devices"
+        raid_problem "MD RAID /dev/$m has $active_n active of $raid_n required devices."
       fi
     done < <(awk '/^md[^ ]*[[:space:]]*:/ {print $1}' /proc/mdstat)
   else
     warn 'mdadm command absent; checked kernel /proc/mdstat only'
   fi
-  RAID_RESULT='HEALTHY (active arrays, no degradation detected)'
-  ok "$RAID_RESULT"
+  if (( ${#RAID_ISSUES[@]} > 0 )); then
+    RAID_RESULT="WARNINGS IGNORED (${#RAID_ISSUES[@]} RAID health issue(s))"
+    warn 'RAID check completed with overridden issues; a reboot could lose access to disks or filesystems.'
+  else
+    RAID_RESULT='HEALTHY (active arrays, no degradation detected)'
+    ok "$RAID_RESULT"
+  fi
 }
 
 # Physical NIC driver presence (warnings only: interface naming/network policy
@@ -317,10 +358,6 @@ verify_boot() {
     else
       die 'Root uses encryption but cryptroot/cryptsetup not found in initramfs. DO NOT REBOOT.'
     fi
-  fi
-  if [[ -r /proc/mdstat ]] && grep -Eq '\[[U_]*_[U_]*\]' /proc/mdstat; then
-    cat /proc/mdstat
-    die 'Degraded MD RAID array detected. Investigate before reboot.'
   fi
   if [[ -s /etc/crypttab ]] && grep -Eq '^[[:space:]]*[^#[:space:]]' /etc/crypttab; then
     warn '/etc/crypttab has entries: check encrypted volumes after boot (even if not root)'
@@ -593,5 +630,4 @@ update-grub || die 'GRUB regeneration failed; DO NOT REBOOT'
 verify_boot
 msg 'INSTALLATION COMPLETE — REBOOT MANUALLY ONLY AFTER CONSOLE/RAID CHECK'
 echo "After planned reboot: uname -r (expected $TARGET_K); systemctl --failed; findmnt -R; cat /proc/mdstat"
-
 ```
