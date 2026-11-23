@@ -30,17 +30,17 @@ apt-get update;
 ```
 cat > /etc/apt/sources.list <<EOF
 #binary
-deb http://deb.debian.org/debian/ $(lsb_release -cs) main contrib non-free
-deb http://deb.debian.org/debian/ $(lsb_release -cs)-updates main contrib non-free
-#deb http://deb.debian.org/debian $(lsb_release -cs)-proposed-updates main contrib non-free
-deb http://deb.debian.org/debian-security/ $(lsb_release -cs)-security main contrib non-free
-#deb http://deb.debian.org/debian/ $(lsb_release -cs)-backports main contrib non-free
+deb http://deb.debian.org/debian/ $(lsb_release -cs) main contrib non-free non-free-firmware
+deb http://deb.debian.org/debian/ $(lsb_release -cs)-updates main contrib non-free non-free-firmware
+#deb http://deb.debian.org/debian $(lsb_release -cs)-proposed-updates main contrib non-free non-free-firmware
+deb http://deb.debian.org/debian-security/ $(lsb_release -cs)-security main contrib non-free non-free-firmware
+#deb http://deb.debian.org/debian/ $(lsb_release -cs)-backports main contrib non-free non-free-firmware
 #sources
-deb-src http://deb.debian.org/debian/ $(lsb_release -cs) main contrib non-free
-deb-src http://deb.debian.org/debian/ $(lsb_release -cs)-updates main contrib non-free
-#deb-src http://deb.debian.org/debian $(lsb_release -cs)-proposed-updates main contrib non-free
-deb-src http://deb.debian.org/debian-security/ $(lsb_release -cs)-security main contrib non-free
-#deb-src http://deb.debian.org/debian/ $(lsb_release -cs)-backports main contrib non-free
+deb-src http://deb.debian.org/debian/ $(lsb_release -cs) main contrib non-free non-free-firmware
+deb-src http://deb.debian.org/debian/ $(lsb_release -cs)-updates main contrib non-free non-free-firmware
+#deb-src http://deb.debian.org/debian $(lsb_release -cs)-proposed-updates main contrib non-free non-free-firmware
+deb-src http://deb.debian.org/debian-security/ $(lsb_release -cs)-security main contrib non-free non-free-firmware
+#deb-src http://deb.debian.org/debian/ $(lsb_release -cs)-backports main contrib non-free non-free-firmware
 EOF
 apt-get update; 
 ```
